@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Workspace } from '@/types/workspace.types';
 
 interface AdminWorkspacesTableProps {
-  workspaces: Workspace[];
+  workspaces: Pick<Workspace, 'id' | 'name' | 'description' | 'slug' | 'role'>[];
 }
 
 export function AdminWorkspacesTable({ workspaces }: AdminWorkspacesTableProps) {
