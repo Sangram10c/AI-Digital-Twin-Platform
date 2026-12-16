@@ -31,6 +31,7 @@ import { EmbeddingsModule } from './modules/embeddings/embeddings.module';
 import { SearchModule } from './modules/search/search.module';
 import { ChatModule } from './modules/chat/chat.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
+import { AdminModule } from './modules/admin/admin.module';
 
 @Module({
   imports: [
@@ -100,6 +101,7 @@ import { AnalyticsModule } from './modules/analytics/analytics.module';
     SearchModule,
     ChatModule,
     AnalyticsModule,
+    AdminModule,
 
     // Feature modules — uncomment as implemented
     // WorkspacesModule,

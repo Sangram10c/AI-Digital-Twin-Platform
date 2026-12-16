@@ -9,10 +9,10 @@ import {
   TableCell,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { JobAnalytics } from '@/services/analytics.service';
+import { AdminJobStats } from '@/services/admin.service';
 
 interface AdminQueuesTableProps {
-  jobs?: JobAnalytics;
+  jobs?: AdminJobStats;
 }
 
 export function AdminQueuesTable({ jobs }: AdminQueuesTableProps) {

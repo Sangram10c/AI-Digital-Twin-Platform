@@ -2,18 +2,30 @@
 
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { AiAnalytics } from '@/services/analytics.service';
+
+interface AiMetrics {
+  averageLatencyMs?: number;
+  totalTokens?: number;
+  [key: string]: unknown;
+}
 
 interface AdminProvidersGridProps {
-  ai?: AiAnalytics;
+  ai?: unknown;
+}
+
+function asMetrics(ai: unknown): Partial<AiMetrics> {
+  if (!ai || typeof ai !== 'object') return {};
+  return ai as Partial<AiMetrics>;
 }
 
 export function AdminProvidersGrid({ ai }: AdminProvidersGridProps) {
+  const metrics = asMetrics(ai);
+
   const providers = [
     {
       provider: 'Google Gemini',
       model: 'gemini-2.0-flash',
-      latency: `${ai?.averageLatencyMs ?? 420}ms`,
+      latency: `${metrics.averageLatencyMs ?? 420}ms`,
       status: 'ACTIVE',
       badge: 'Primary Default',
     },
@@ -53,7 +65,7 @@ export function AdminProvidersGrid({ ai }: AdminProvidersGridProps) {
           </p>
         </div>
         <Badge variant="ai" size="sm" dot className="font-mono text-[10px]">
-          {(ai?.totalTokens ?? 0).toLocaleString()} Total Tokens
+          {((metrics.totalTokens as number) ?? 0).toLocaleString()} Total Tokens
         </Badge>
       </div>
 
