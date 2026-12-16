@@ -1,6 +1,6 @@
 # 📊 Project Report — AI Engineering Intelligence Platform
 
-> Generated: December 16, 2026 at 12:06 PM
+> Generated: December 16, 2026 at 12:13 PM
 
 ---
 
@@ -64,15 +64,16 @@
 ## 🔀 Git Status
 
 - **Branch:** main
-- **Last Commit:** feat(admin): connect platform dashboard to admin APIs and add frontend tests
-- **Commit Hash:** 9a6fc2e
+- **Last Commit:** fix(admin): type workspace table rows by the fields they display
+- **Commit Hash:** 6b8d7bb
 - **Author:** Sangram Chougule
 - **Status:** 🟡 Uncommitted changes
 
 ### Modified Files
 
 - CURRENT_STATUS.md
-- apps/frontend/src/features/admin/components/admin-workspaces-table.tsx
+- apps/frontend/package.json
+- package-lock.json
 
 ---
 
