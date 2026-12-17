@@ -11,10 +11,10 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Workspace } from '@/types/workspace.types';
+import type { AdminWorkspaceItem } from '@/services/admin.service';
 
 interface AdminWorkspacesTableProps {
-  workspaces: Pick<Workspace, 'id' | 'name' | 'description' | 'slug' | 'role'>[];
+  workspaces: Pick<AdminWorkspaceItem, 'id' | 'name' | 'description' | 'slug' | 'role'>[];
 }
 
 export function AdminWorkspacesTable({ workspaces }: AdminWorkspacesTableProps) {
@@ -65,7 +65,7 @@ export function AdminWorkspacesTable({ workspaces }: AdminWorkspacesTableProps) 
                   <TableCell className="font-mono text-xs text-slate-300">{w.slug}</TableCell>
                   <TableCell>
                     <Badge variant="outline" size="sm" className="font-mono text-[9px]">
-                      {w.role || 'MEMBER'}
+                      {w.role ?? 'No membership'}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">

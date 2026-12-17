@@ -11,8 +11,9 @@ import { api } from './api.service';
 // System Probe types (health / readiness probes)
 // ===================================================
 export interface SystemProbeResponse {
-  status: 'ok' | 'degraded' | 'unhealthy';
+  status: 'ok' | 'error' | 'degraded' | 'unhealthy';
   timestamp?: string;
+  checks?: { database?: string; redis?: string };
   details?: {
     database?: { status: string; latency?: number };
     redis?: { status: string; latency?: number };
@@ -37,6 +38,16 @@ export interface AdminOverview {
 // ===================================================
 // Admin Workspaces
 // ===================================================
+export interface ProviderMetrics {
+  totalTokens: number;
+  providers: {
+    provider: string;
+    model: string;
+    calls: number;
+    averageLatencyMs: number | null;
+    totalTokens: number;
+  }[];
+}
 export interface AdminWorkspaceItem {
   id: string;
   name: string;
@@ -44,6 +55,7 @@ export interface AdminWorkspaceItem {
   description?: string | null;
   status: string;
   ownerId: string;
+  role: string | null;
   ownerEmail?: string | null;
   memberCount: number;
   repositoryCount: number;
@@ -129,7 +141,7 @@ export const adminService = {
       const { data } = await api.get<SystemProbeResponse>('/health', {
         baseURL: process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:3000',
       });
-      return data || { status: 'ok' };
+      return data || { status: 'degraded' };
     } catch {
       return { status: 'degraded' };
     }
@@ -143,7 +155,7 @@ export const adminService = {
       const { data } = await api.get<SystemProbeResponse>('/ready', {
         baseURL: process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:3000',
       });
-      return data || { status: 'ok' };
+      return data || { status: 'degraded' };
     } catch {
       return { status: 'degraded' };
     }
@@ -188,9 +200,9 @@ export const adminService = {
   /**
    * Get AI provider metrics (ADMIN only — delegates to platform analytics)
    */
-  async getAdminProviders(): Promise<unknown> {
-    const { data } = await api.get('/admin/providers');
-    return data;
+  async getAdminProviders(): Promise<ProviderMetrics> {
+    const { data } = await api.get<{ metrics: ProviderMetrics }>('/admin/providers');
+    return data.metrics;
   },
 
   /**

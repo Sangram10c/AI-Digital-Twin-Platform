@@ -53,7 +53,7 @@ export function AppHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-14 w-full items-center justify-between border-b border-border/80 bg-background/80 px-3 sm:px-5 backdrop-blur-md">
+      <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-border/80 bg-background/80 px-3 sm:px-5 backdrop-blur-md">
         {/* Left Side: Toggle Sidebar & Breadcrumbs */}
         <div className="flex items-center gap-3 min-w-0">
           {/* Desktop sidebar collapse toggle */}
@@ -95,6 +95,25 @@ export function AppHeader() {
             </svg>
           </button>
 
+          <Link
+            href="/"
+            aria-label="Main site home"
+            title="Main site home"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          >
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinejoin="round"
+            >
+              <path d="m3 10 9-7 9 7v10H15v-7H9v7H3z" />
+            </svg>
+          </Link>
           {/* Breadcrumbs */}
           <div className="min-w-0 truncate">
             <Breadcrumbs />

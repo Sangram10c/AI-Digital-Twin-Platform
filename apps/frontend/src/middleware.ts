@@ -17,6 +17,7 @@ export function middleware(request: NextRequest) {
     pathname === '/' ||
     pathname.startsWith('/features') ||
     pathname.startsWith('/pricing') ||
+    pathname === '/documentation' ||
     pathname.startsWith('/docs') ||
     pathname.startsWith('/architecture') ||
     pathname.startsWith('/security') ||

@@ -41,7 +41,7 @@ export function ConversationItem({
       className={cn(
         'group relative flex items-center justify-between rounded-xl px-3 py-2.5 text-xs transition-all cursor-pointer select-none',
         isActive
-          ? 'bg-blue-950/60 border border-blue-500/30 text-white shadow-sm'
+          ? 'bg-[var(--chat-selection)] border border-blue-500/30 text-white shadow-sm'
           : 'text-slate-300 hover:bg-slate-900/60 hover:text-white border border-transparent',
       )}
     >

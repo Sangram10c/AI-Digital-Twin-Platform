@@ -17,7 +17,7 @@ export function AiSearchSummary({ aiSummary, searchSummary, overview }: AiSearch
 
   const totalSearches = searchSummary?.totalSearches ?? overview?.totalSearches ?? 0;
   const searchLatency = searchSummary?.averageLatencyMs ?? 0;
-  const cacheHitRate = searchSummary?.cacheHitRate ?? 0;
+  const cacheHitRate = searchSummary?.cacheHitRate;
 
   return (
     <div className="flex flex-col gap-4">
@@ -33,7 +33,7 @@ export function AiSearchSummary({ aiSummary, searchSummary, overview }: AiSearch
             </CardDescription>
           </div>
           <Badge variant="ai" size="sm" className="font-mono text-[10px] shrink-0">
-            Active
+            {aiSummary?.totalModelCalls ? 'Recorded' : 'No calls'}
           </Badge>
         </CardHeader>
 
@@ -52,7 +52,7 @@ export function AiSearchSummary({ aiSummary, searchSummary, overview }: AiSearch
               Avg Latency
             </span>
             <div className="text-sm sm:text-base font-bold text-white font-mono mt-1">
-              {avgLatency > 0 ? `${Math.round(avgLatency)}ms` : '180ms'}
+              {avgLatency > 0 ? `${Math.round(avgLatency)}ms` : '\u2014'}
             </div>
           </div>
 
@@ -95,10 +95,10 @@ export function AiSearchSummary({ aiSummary, searchSummary, overview }: AiSearch
 
           <div className="p-3 rounded-xl border border-slate-800/80 bg-slate-900/50 flex flex-col justify-between">
             <span className="text-[10px] text-slate-400 uppercase font-mono tracking-wider truncate">
-              P50 Speed
+              Avg latency
             </span>
             <div className="text-sm sm:text-base font-bold text-white font-mono mt-1">
-              {searchLatency > 0 ? `${Math.round(searchLatency)}ms` : '32ms'}
+              {searchLatency > 0 ? `${Math.round(searchLatency)}ms` : '\u2014'}
             </div>
           </div>
 
@@ -107,7 +107,7 @@ export function AiSearchSummary({ aiSummary, searchSummary, overview }: AiSearch
               Cache Hit
             </span>
             <div className="text-sm sm:text-base font-bold text-blue-400 font-mono mt-1">
-              {cacheHitRate > 0 ? `${Math.round(cacheHitRate)}%` : '94%'}
+              {cacheHitRate != null ? `${Math.round(cacheHitRate)}%` : '\u2014'}
             </div>
           </div>
         </CardContent>

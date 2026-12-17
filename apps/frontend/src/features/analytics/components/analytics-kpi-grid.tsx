@@ -33,15 +33,15 @@ export function AnalyticsKpiGrid({ overview, ai, search, jobs }: AnalyticsKpiGri
       badge: 'AI Telemetry',
     },
     {
-      title: 'Search Latency (P50)',
-      value: `${search?.averageLatencyMs ?? 0}ms`,
-      subtext: `${search?.totalQueries ?? overview?.totalSearches ?? 0} queries • ${((search?.cacheHitRate ?? 0) * 100).toFixed(0)}% cache`,
+      title: 'Average search latency',
+      value: search?.totalQueries ? search.averageLatencyMs + 'ms' : '\u2014',
+      subtext: `${search?.totalQueries ?? overview?.totalSearches ?? 0} queries • ${search?.cacheHitRate == null ? 'No cache sample' : search.cacheHitRate.toFixed(0) + '% cache'}`,
       icon: '🔍',
       badge: 'Hybrid Engine',
     },
     {
-      title: 'Job Processing Rate',
-      value: `${jobs?.successRate ?? 100}%`,
+      title: 'Job success rate',
+      value: jobs?.successRate == null ? '\u2014' : jobs.successRate + '%',
       subtext: `${jobs?.completedJobs ?? 0} completed • ${jobs?.failedJobs ?? 0} failed`,
       icon: '🔄',
       badge: 'BullMQ Queues',
@@ -64,8 +64,8 @@ export function AnalyticsKpiGrid({ overview, ai, search, jobs }: AnalyticsKpiGri
             {c.value}
           </div>
 
-          <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono pt-1 border-t border-slate-800/60">
-            <span className="truncate max-w-[160px]">{c.subtext}</span>
+          <div className="flex flex-wrap gap-2 items-center justify-between text-[11px] text-slate-400 font-mono pt-1 border-t border-slate-800/60">
+            <span className="text-wrap">{c.subtext}</span>
             <Badge
               variant="outline"
               size="sm"

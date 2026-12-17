@@ -33,7 +33,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="relative flex h-screen w-screen bg-background overflow-hidden">
+    <div className="workspace-shell relative flex h-dvh w-full bg-background overflow-hidden">
       <AnimatedBackground variant="subtle" />
 
       {/* Collapsible Sidebar */}
@@ -52,8 +52,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         >
           <div
             className={cn(
-              'flex-1 min-h-0',
-              isChat ? 'w-full h-full max-w-none flex flex-col' : 'mx-auto w-full max-w-7xl',
+              'flex-1 min-h-0 min-w-0',
+              isChat
+                ? 'w-full h-full max-w-none flex flex-col'
+                : 'workspace-page mx-auto w-full max-w-7xl',
             )}
           >
             {children}

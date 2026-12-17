@@ -35,7 +35,7 @@ export function ChatHeader({
   };
 
   return (
-    <header className="flex h-14 items-center justify-between border-b border-slate-800/80 bg-[#080d1a]/80 px-4 backdrop-blur-md">
+    <header className="flex min-h-16 shrink-0 items-center justify-between border-b border-slate-800/80 bg-[#080d1a]/80 px-4 backdrop-blur-md">
       <div className="flex items-center gap-3 min-w-0">
         {/* Toggle Sidebar Button on Mobile/Tablet */}
         <Button

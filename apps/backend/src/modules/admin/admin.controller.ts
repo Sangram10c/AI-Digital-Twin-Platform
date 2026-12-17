@@ -6,6 +6,8 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { UserRole } from '@prisma/client';
+import { CurrentDeveloper } from '../identity/decorators/current-developer.decorator';
+import type { AuthenticatedDeveloper } from '../identity/entities/authenticated-developer.entity';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { HealthService } from '../health/health.service';
@@ -98,9 +100,10 @@ export class AdminController {
   @ApiResponse({ status: 401, description: 'Authentication required' })
   @ApiResponse({ status: 403, description: 'Admin role required' })
   async getWorkspaces(
+    @CurrentDeveloper() user: AuthenticatedDeveloper,
     @Query() query: AdminPaginationQueryDto,
   ): Promise<PaginatedAdminWorkspacesDto> {
-    return this.adminService.getPlatformWorkspaces(query);
+    return this.adminService.getPlatformWorkspaces(query, user.id);
   }
 
   // =========================================================================

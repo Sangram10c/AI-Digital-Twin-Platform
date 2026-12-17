@@ -51,6 +51,24 @@ export class AnalyticsMetricsService {
       knowledgeCoverage: knowledgeHealth,
     };
 
+    const sampleCounts = {
+      repositorySync: repoMetrics.totalSyncs,
+      embeddingPipeline: knowledgeMetrics.totalChunks,
+      knowledgeCoverage: knowledgeMetrics.totalChunks,
+      hybridSearch: searchMetrics.totalQueries,
+      aiProviders: aiMetrics.totalModelCalls + aiMetrics.failureCount,
+      bullmqQueues: jobMetrics.totalJobs,
+    };
+    for (const key of Object.keys(components) as (keyof typeof components)[]) {
+      const component = components[key];
+      if (
+        sampleCounts[key] === 0 &&
+        component.status === HEALTH_STATUS.HEALTHY
+      ) {
+        component.status = HEALTH_STATUS.UNKNOWN;
+        component.message = 'No activity recorded yet';
+      }
+    }
     const componentStatuses = Object.values(components).map((c) => c.status);
     let overallStatus: HealthStatusType = HEALTH_STATUS.HEALTHY;
 
@@ -58,6 +76,8 @@ export class AnalyticsMetricsService {
       overallStatus = HEALTH_STATUS.CRITICAL;
     } else if (componentStatuses.includes(HEALTH_STATUS.DEGRADED)) {
       overallStatus = HEALTH_STATUS.DEGRADED;
+    } else if (componentStatuses.every((s) => s === HEALTH_STATUS.UNKNOWN)) {
+      overallStatus = HEALTH_STATUS.UNKNOWN;
     }
 
     return {

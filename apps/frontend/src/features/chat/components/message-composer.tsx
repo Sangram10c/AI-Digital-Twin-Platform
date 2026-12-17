@@ -54,7 +54,7 @@ export function MessageComposer({
             onKeyDown={handleKeyDown}
             placeholder="Ask about your project, architecture, commits, or code..."
             disabled={disabled}
-            className="w-full resize-none bg-transparent px-2.5 pt-1.5 pb-2 text-xs sm:text-sm text-white placeholder:text-slate-400 focus:outline-none max-h-36 min-h-[44px]"
+            className="w-full resize-none bg-transparent px-2.5 pt-1.5 pb-2 text-xs sm:text-sm text-white placeholder:text-slate-400 focus:outline-none focus-visible:outline-none max-h-36 min-h-[44px]"
           />
 
           {/* Bottom Action Bar Inside Input Container */}

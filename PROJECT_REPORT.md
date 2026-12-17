@@ -1,6 +1,6 @@
 # 📊 Project Report — AI Engineering Intelligence Platform
 
-> Generated: December 16, 2026 at 12:13 PM
+> Generated: December 17, 2026 at 03:53 PM
 
 ---
 
@@ -64,16 +64,34 @@
 ## 🔀 Git Status
 
 - **Branch:** main
-- **Last Commit:** fix(admin): type workspace table rows by the fields they display
-- **Commit Hash:** 6b8d7bb
+- **Last Commit:** fix(deps): update Next.js and resolve critical npm audit findings
+- **Commit Hash:** 663dab4
 - **Author:** Sangram Chougule
 - **Status:** 🟡 Uncommitted changes
 
 ### Modified Files
 
 - CURRENT_STATUS.md
-- apps/frontend/package.json
-- package-lock.json
+- apps/backend/src/modules/admin/admin.controller.ts
+- apps/backend/src/modules/admin/admin.service.ts
+- apps/backend/src/modules/admin/dto/admin.dto.ts
+- apps/backend/src/modules/analytics/constants/analytics.constants.ts
+- apps/backend/src/modules/analytics/interfaces/analytics-metrics.interface.ts
+- apps/backend/src/modules/analytics/services/analytics-metrics.service.spec.ts
+- apps/backend/src/modules/analytics/services/analytics-metrics.service.ts
+- apps/backend/src/modules/analytics/services/analytics-repository.service.ts
+- apps/backend/src/modules/search/search.service.ts
+- apps/frontend/src/app/(admin)/admin/page.tsx
+- apps/frontend/src/app/(admin)/layout.tsx
+- apps/frontend/src/app/(app)/[workspaceSlug]/settings/integrations/page.tsx
+- apps/frontend/src/app/(app)/[workspaceSlug]/settings/page.tsx
+- apps/frontend/src/app/(app)/layout.tsx
+- apps/frontend/src/app/(app)/workspaces/page.tsx
+- apps/frontend/src/app/(auth)/forgot-password/page.tsx
+- apps/frontend/src/app/(auth)/layout.tsx
+- apps/frontend/src/app/(auth)/login/page.tsx
+- apps/frontend/src/app/(auth)/register/page.tsx
+- _...and 59 more_
 
 ---
 

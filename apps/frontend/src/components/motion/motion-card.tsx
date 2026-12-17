@@ -37,7 +37,7 @@ export function MotionCard({
       whileHover={{ y: -4, transition: { type: 'spring', stiffness: 350, damping: 25 } }}
       whileTap={{ scale: 0.99 }}
       className={cn(
-        'group relative rounded-2xl border border-slate-800/80 bg-[#0b101f] p-6 text-card-foreground shadow-sm transition-colors hover:border-blue-500/60 overflow-hidden',
+        'motion-panel group relative rounded-2xl border border-slate-800/80 bg-[#0b101f] p-6 text-card-foreground shadow-sm transition-colors hover:border-blue-500/60 overflow-hidden',
         className,
       )}
       {...props}
@@ -51,7 +51,7 @@ export function MotionCard({
       )}
 
       {/* Card Content Layer */}
-      <div className="relative z-10">{children}</div>
+      <div className="relative z-10 flex-1 min-w-0">{children}</div>
     </motion.div>
   );
 }

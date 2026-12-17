@@ -16,6 +16,7 @@ export interface RepositoryAnalyticsMetrics {
   totalReleases: number;
   totalContributors: number;
   lastSyncedAt: Date | null;
+  totalSyncs: number;
   syncSuccessRate: number;
   syncFailureCount: number;
   staleRepositoryCount: number;
@@ -46,10 +47,10 @@ export interface SearchAnalyticsMetrics {
   zeroResultQueries: number;
   zeroResultRate: number;
   averageLatencyMs: number;
-  p95LatencyMs: number;
+  p95LatencyMs: number | null;
   cacheHitCount: number;
   cacheMissCount: number;
-  cacheHitRate: number;
+  cacheHitRate: number | null;
   topSearchTerms: Array<{ query: string; count: number }>;
 }
 
@@ -78,7 +79,7 @@ export interface AiAnalyticsMetrics {
   totalTokens: number;
   estimatedCostUsd: number;
   averageLatencyMs: number;
-  p95LatencyMs: number;
+  p95LatencyMs: number | null;
   failureCount: number;
   failureRate: number;
   rateLimitHits: number;
@@ -104,10 +105,10 @@ export interface JobAnalyticsMetrics {
   runningJobs: number;
   pendingJobs: number;
   jobFailureRate: number;
-  averageJobDurationMs: number;
+  averageJobDurationMs: number | null;
   jobsByType: Record<
     string,
-    { total: number; failed: number; avgDurationMs: number }
+    { total: number; failed: number; avgDurationMs: number | null }
   >;
   deadLetterCount: number;
 }
@@ -158,6 +159,13 @@ export interface AnalyticsOverviewMetrics {
 }
 
 export interface PlatformAnalyticsMetrics {
+  providers: {
+    provider: string;
+    model: string;
+    calls: number;
+    totalTokens: number;
+    averageLatencyMs: number | null;
+  }[];
   totalWorkspaces: number;
   activeWorkspaces: number;
   totalUsers: number;
@@ -168,7 +176,7 @@ export interface PlatformAnalyticsMetrics {
   totalSearches: number;
   totalTokens: number;
   estimatedCostUsd: number;
-  globalHealthStatus: HealthStatusType;
+  globalHealthStatus: HealthStatusType | null;
   activeJobs: number;
   period: string;
   generatedAt: Date;

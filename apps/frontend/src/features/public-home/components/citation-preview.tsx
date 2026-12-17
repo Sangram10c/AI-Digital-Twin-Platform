@@ -30,10 +30,12 @@ export function CitationPreview({
   };
 
   return (
-    <div
+    <button
+      type="button"
+      aria-pressed={Boolean(isSelected)}
       onClick={onClick}
       className={cn(
-        'group cursor-pointer rounded-lg border p-3 text-left transition-all duration-150',
+        'source-card block w-full group cursor-pointer rounded-lg border p-3 text-left transition-all duration-150',
         isSelected
           ? 'border-primary bg-primary/10 shadow-xs'
           : 'border-border/60 bg-card/50 hover:border-border hover:bg-card/90',
@@ -56,9 +58,9 @@ export function CitationPreview({
         {citation.reference}
       </div>
 
-      <p className="font-mono text-[10px] text-muted-foreground/80 line-clamp-2 bg-background/50 p-1.5 rounded border border-border/40">
+      <span className="block font-mono text-[10px] text-muted-foreground/80 line-clamp-2 bg-background/50 p-1.5 rounded border border-border/40">
         {citation.excerpt}
-      </p>
-    </div>
+      </span>
+    </button>
   );
 }

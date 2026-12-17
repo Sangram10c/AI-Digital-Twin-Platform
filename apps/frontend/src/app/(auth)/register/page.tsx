@@ -113,11 +113,14 @@ export default function RegisterPage() {
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-300">Full Name</label>
+            <label htmlFor="name" className="text-xs font-semibold text-slate-300">
+              Full Name
+            </label>
             <Input
               type="text"
               placeholder="Sarah Connor"
               autoComplete="name"
+              id="name"
               {...register('name')}
               className="bg-slate-900/60 border-slate-800 focus:border-blue-500 text-white text-xs"
             />
@@ -125,11 +128,14 @@ export default function RegisterPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-300">Work Email</label>
+            <label htmlFor="email" className="text-xs font-semibold text-slate-300">
+              Work Email
+            </label>
             <Input
               type="email"
               placeholder="developer@company.com"
               autoComplete="email"
+              id="email"
               {...register('email')}
               className="bg-slate-900/60 border-slate-800 focus:border-blue-500 text-white text-xs"
             />
@@ -137,11 +143,14 @@ export default function RegisterPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-300">Password</label>
+            <label htmlFor="password" className="text-xs font-semibold text-slate-300">
+              Password
+            </label>
             <Input
               type="password"
               placeholder="•••••••• (min 8 characters)"
               autoComplete="new-password"
+              id="password"
               {...register('password')}
               className="bg-slate-900/60 border-slate-800 focus:border-blue-500 text-white text-xs"
             />
@@ -151,11 +160,14 @@ export default function RegisterPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-300">Confirm Password</label>
+            <label htmlFor="confirmPassword" className="text-xs font-semibold text-slate-300">
+              Confirm Password
+            </label>
             <Input
               type="password"
               placeholder="••••••••"
               autoComplete="new-password"
+              id="confirmPassword"
               {...register('confirmPassword')}
               className="bg-slate-900/60 border-slate-800 focus:border-blue-500 text-white text-xs"
             />

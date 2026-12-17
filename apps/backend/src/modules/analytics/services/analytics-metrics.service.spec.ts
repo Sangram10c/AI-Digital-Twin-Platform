@@ -123,4 +123,20 @@ describe('AnalyticsMetricsService', () => {
     );
     expect(result.components.bullmqQueues.status).toBe(HEALTH_STATUS.CRITICAL);
   });
+  it('reports unknown health for a workspace with no samples', async () => {
+    repoService.getRepositoryMetrics.mockResolvedValue({
+      totalSyncs: 0,
+      syncSuccessRate: 100,
+    });
+    repoService.getKnowledgeMetrics.mockResolvedValue({ totalChunks: 0 });
+    repoService.getSearchMetrics.mockResolvedValue({ totalQueries: 0 });
+    repoService.getAiMetrics.mockResolvedValue({
+      totalModelCalls: 0,
+      failureCount: 0,
+    });
+    repoService.getJobMetrics.mockResolvedValue({ totalJobs: 0 });
+    const health = await service.evaluateSystemHealth('empty');
+    expect(health.overallStatus).toBe(HEALTH_STATUS.UNKNOWN);
+    expect(health.components.aiProviders.status).toBe(HEALTH_STATUS.UNKNOWN);
+  });
 });

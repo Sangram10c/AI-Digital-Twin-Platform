@@ -85,13 +85,13 @@ export function ChatMessage({
         <div className="flex flex-col items-end max-w-[85%] sm:max-w-[70%] lg:max-w-[60%]">
           {/* User Prompt Bubble */}
           {!isEditing ? (
-            <div className="w-fit rounded-3xl px-5 py-3 sm:px-6 sm:py-3.5 text-white bg-[#173e76] shadow-sm font-sans text-sm sm:text-[14.5px] leading-relaxed break-words">
+            <div className="w-fit rounded-3xl px-5 py-3 sm:px-6 sm:py-3.5 text-white bg-[var(--chat-user)] shadow-sm font-sans text-sm sm:text-[14.5px] leading-relaxed break-words">
               <div className="whitespace-pre-wrap">{message.content}</div>
             </div>
           ) : (
             <form
               onSubmit={handleSaveEdit}
-              className="w-full min-w-[280px] sm:min-w-[420px] rounded-2xl bg-[#173e76] border border-blue-400/40 p-3.5 shadow-xl"
+              className="w-full min-w-0 sm:min-w-[360px] rounded-2xl bg-[var(--chat-user)] border border-blue-400/40 p-3.5 shadow-xl"
             >
               <textarea
                 value={editText}
@@ -106,7 +106,7 @@ export function ChatMessage({
                     setEditText(message.content);
                   }
                 }}
-                className="w-full bg-black/25 text-white placeholder-slate-400 text-sm sm:text-[14.5px] rounded-xl p-3 focus:outline-none focus:ring-1 focus:ring-blue-300 resize-y min-h-[72px] font-sans leading-relaxed border border-white/10"
+                className="w-full bg-[var(--chat-edit)] text-white placeholder-slate-400 text-sm sm:text-[14.5px] rounded-xl p-3 focus:outline-none focus:ring-1 focus:ring-blue-300 resize-y min-h-[72px] font-sans leading-relaxed border border-white/10"
                 rows={2}
                 autoFocus
               />
@@ -253,7 +253,7 @@ export function ChatMessage({
       </div>
 
       {/* Assistant Message Bubble Container */}
-      <div className="relative w-full max-w-[95%] sm:max-w-[90%] lg:max-w-[85%] rounded-2xl p-5 sm:p-6 text-sm sm:text-[14.5px] bg-[#0c1222]/90 border border-slate-800/80 shadow-xl ring-1 ring-white/5 transition-all">
+      <div className="relative min-w-0 flex-1 max-w-[72ch] rounded-2xl p-5 sm:p-6 text-sm sm:text-[14.5px] bg-card border border-slate-800/80 shadow-sm transition-colors">
         {message.content ? (
           <MarkdownRenderer
             content={message.content}

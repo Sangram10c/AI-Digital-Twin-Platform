@@ -18,12 +18,12 @@ export function PublicHeader() {
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Brand Official Logo */}
         <Logo size="sm" priority />
 
         {/* Desktop Nav Links from siteContent */}
-        <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-muted-foreground">
+        <nav className="hidden xl:flex items-center gap-5 text-sm font-medium text-muted-foreground">
           {siteContent.nav.map((item) => (
             <Link
               key={item.href}
@@ -108,8 +108,10 @@ export function PublicHeader() {
 
         {/* Mobile menu toggle */}
         <button
+          aria-label="Toggle navigation"
+          aria-expanded={mobileMenuOpen}
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="flex md:hidden h-8 w-8 items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground"
+          className="flex xl:hidden h-8 w-8 items-center justify-center rounded-md border border-border text-muted-foreground hover:text-foreground"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -129,28 +131,43 @@ export function PublicHeader() {
 
       {/* Mobile dropdown */}
       {mobileMenuOpen && (
-        <div className="border-b border-border bg-card px-4 py-3 md:hidden space-y-2 text-xs">
+        <div className="border-b border-border bg-card px-5 py-4 xl:hidden space-y-2 text-sm max-h-[80dvh] overflow-y-auto">
           {siteContent.nav.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               onClick={() => setMobileMenuOpen(false)}
-              className="block py-1 text-muted-foreground hover:text-foreground font-medium"
+              className="block py-2 text-muted-foreground hover:text-foreground font-medium"
             >
               {item.title}
             </Link>
           ))}
-          <div className="pt-2 border-t border-border flex items-center gap-2">
-            <Link href="/login" className="flex-1" onClick={() => setMobileMenuOpen(false)}>
-              <Button size="sm" variant="outline" className="w-full">
-                {siteContent.cta.signIn}
-              </Button>
-            </Link>
-            <Link href="/register" className="flex-1" onClick={() => setMobileMenuOpen(false)}>
-              <Button size="sm" variant="default" className="w-full">
-                {siteContent.cta.primary}
-              </Button>
-            </Link>
+          <div className="pt-2 border-t border-border flex items-center gap-2 sm:hidden">
+            <button
+              aria-label="Toggle mobile theme"
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              className="px-2 py-2"
+            >
+              {theme === 'dark' ? 'Light' : 'Dark'}
+            </button>
+            {isAuthenticated ? (
+              <Link className="flex-1 text-center" href="/workspaces">
+                {siteContent.cta.openApp}
+              </Link>
+            ) : (
+              <>
+                <Link href="/login" className="flex-1" onClick={() => setMobileMenuOpen(false)}>
+                  <Button size="sm" variant="outline" className="w-full">
+                    {siteContent.cta.signIn}
+                  </Button>
+                </Link>
+                <Link href="/register" className="flex-1" onClick={() => setMobileMenuOpen(false)}>
+                  <Button size="sm" variant="default" className="w-full">
+                    {siteContent.cta.primary}
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -167,7 +184,7 @@ export function PublicFooter() {
           <span className="font-semibold text-foreground">{siteContent.name}</span>
           <span>{siteContent.footer.copyright}</span>
         </div>
-        <div className="flex flex-wrap items-center gap-6">
+        <div className="flex flex-wrap justify-center items-center gap-4">
           {siteContent.footer.links.map((link) => (
             <Link
               key={link.href}

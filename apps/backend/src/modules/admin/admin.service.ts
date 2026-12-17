@@ -74,6 +74,7 @@ export class AdminService {
 
   async getPlatformWorkspaces(
     query: AdminPaginationQueryDto,
+    operatorId: string,
   ): Promise<PaginatedAdminWorkspacesDto> {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
@@ -84,6 +85,11 @@ export class AdminService {
       this.prisma.workspace.findMany({
         where: { deletedAt: null },
         include: {
+          members: {
+            where: { userId: operatorId },
+            select: { role: true },
+            take: 1,
+          },
           owner: {
             select: { email: true },
           },
@@ -106,6 +112,7 @@ export class AdminService {
       slug: ws.slug,
       description: ws.description,
       status: ws.status,
+      role: ws.ownerId === operatorId ? 'OWNER' : (ws.members[0]?.role ?? null),
       ownerId: ws.ownerId,
       ownerEmail: ws.owner?.email ?? null,
       memberCount: ws._count?.members ?? 0,

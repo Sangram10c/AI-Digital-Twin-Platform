@@ -31,7 +31,7 @@ export function DashboardHeader({
   return (
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-800/80">
       <div className="space-y-1">
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 break-words">
           <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
             {getGreeting()}, {displayName}
           </h1>
@@ -44,7 +44,7 @@ export function DashboardHeader({
           </Badge>
         </div>
         <p className="text-xs text-slate-400">
-          AI Digital Twin workspace overview, codebase telemetry, and conversational intelligence.
+          Review your repositories, recent conversations, and workspace activity.
         </p>
       </div>
 

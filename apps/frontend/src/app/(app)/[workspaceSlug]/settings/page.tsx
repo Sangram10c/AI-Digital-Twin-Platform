@@ -170,7 +170,7 @@ function WorkspaceSettingsContent({
   });
 
   return (
-    <div className="space-y-6 max-w-4xl pb-16">
+    <div className="space-y-6 max-w-4xl mx-auto pb-16">
       <PageHeader
         title="Workspace Settings"
         description="Configure workspace identity, team permissions, AI LLM models, and ingestion preferences."
@@ -180,7 +180,7 @@ function WorkspaceSettingsContent({
           </Badge>
         }
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Link href={`/${slug}/settings/integrations`}>
               <Button variant="outline" size="sm" className="text-xs">
                 Integrations →

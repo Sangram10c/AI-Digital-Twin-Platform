@@ -123,7 +123,11 @@ export default function WorkspaceIntegrationsPage() {
                 onClick={handleConnectGithub}
                 className="text-xs"
               >
-                {isConnecting ? 'Connecting...' : 'Connect Another Account'}
+                {isConnecting
+                  ? 'Connecting...'
+                  : accounts.length
+                    ? 'Connect Another Account'
+                    : 'Connect GitHub Account'}
               </Button>
             </div>
 

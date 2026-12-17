@@ -27,6 +27,7 @@ export type AnalyticsPeriod =
   (typeof ANALYTICS_PERIOD)[keyof typeof ANALYTICS_PERIOD];
 
 export const HEALTH_STATUS = {
+  UNKNOWN: 'UNKNOWN',
   HEALTHY: 'HEALTHY',
   DEGRADED: 'DEGRADED',
   CRITICAL: 'CRITICAL',

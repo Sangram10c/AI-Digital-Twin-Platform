@@ -12,31 +12,29 @@ export function RepositoryHealth({ health }: RepositoryHealthProps) {
   const components = [
     {
       name: 'Repository Sync',
-      status: health?.components?.repositorySync?.status || 'HEALTHY',
-      description:
-        health?.components?.repositorySync?.message || 'Git webhook & delta sync operational',
+      status: health?.components?.repositorySync?.status || 'UNKNOWN',
+      description: health?.components?.repositorySync?.message || 'No health information available',
     },
     {
       name: 'Embedding Pipeline',
-      status: health?.components?.embeddingPipeline?.status || 'HEALTHY',
-      description: health?.components?.embeddingPipeline?.message || 'pgvector indexing active',
+      status: health?.components?.embeddingPipeline?.status || 'UNKNOWN',
+      description:
+        health?.components?.embeddingPipeline?.message || 'No health information available',
     },
     {
       name: 'Hybrid Search Engine',
-      status: health?.components?.hybridSearch?.status || 'HEALTHY',
-      description:
-        health?.components?.hybridSearch?.message || 'BM25 keyword + Cosine vector operational',
+      status: health?.components?.hybridSearch?.status || 'UNKNOWN',
+      description: health?.components?.hybridSearch?.message || 'No health information available',
     },
     {
       name: 'AI Inference Providers',
-      status: health?.components?.aiProviders?.status || 'HEALTHY',
-      description:
-        health?.components?.aiProviders?.message || 'Google Gemini & LLM fallbacks available',
+      status: health?.components?.aiProviders?.status || 'UNKNOWN',
+      description: health?.components?.aiProviders?.message || 'No health information available',
     },
     {
       name: 'Background BullMQ',
-      status: health?.components?.bullmqQueues?.status || 'HEALTHY',
-      description: health?.components?.bullmqQueues?.message || 'Async workers processing jobs',
+      status: health?.components?.bullmqQueues?.status || 'UNKNOWN',
+      description: health?.components?.bullmqQueues?.message || 'No health information available',
     },
   ];
 
@@ -55,6 +53,7 @@ export function RepositoryHealth({ health }: RepositoryHealthProps) {
             Degraded
           </Badge>
         );
+      case 'CRITICAL':
       case 'UNHEALTHY':
       case 'FAILED':
         return (
@@ -80,7 +79,7 @@ export function RepositoryHealth({ health }: RepositoryHealthProps) {
             Telemetry status of core ingestion, embedding, and inference layers.
           </CardDescription>
         </div>
-        {getStatusBadge(health?.overallStatus || 'HEALTHY')}
+        {getStatusBadge(health?.overallStatus || 'UNKNOWN')}
       </CardHeader>
 
       <CardContent className="p-0 pt-2 space-y-2.5">

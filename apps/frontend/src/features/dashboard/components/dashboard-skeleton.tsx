@@ -18,7 +18,7 @@ export function DashboardSkeleton() {
       </div>
 
       {/* Metrics Grid Skeleton */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         {[1, 2, 3, 4].map((i) => (
           <div key={i} className="p-5 rounded-2xl border border-slate-800 bg-[#0b101f] space-y-3">
             <div className="flex justify-between">

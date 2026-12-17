@@ -29,23 +29,23 @@ export function MetricCard({
   const content = (
     <Card
       className={cn(
-        'p-5 border border-slate-800/80 bg-[#0b101f] rounded-2xl shadow-lg relative overflow-hidden transition-all duration-200 group hover:border-slate-700',
+        'h-full p-3 sm:p-5 border border-slate-800/80 bg-[#0b101f] rounded-2xl shadow-lg relative overflow-hidden transition-all duration-200 group hover:border-slate-700',
         href && 'hover:border-blue-500/40 cursor-pointer',
         className,
       )}
     >
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-slate-400 group-hover:text-slate-300 transition-colors">
+        <span className="text-xs sm:text-sm min-h-8 sm:min-h-0 font-semibold text-slate-300 group-hover:text-slate-300 transition-colors">
           {title}
         </span>
         {icon && (
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-900 border border-slate-800 text-slate-400 group-hover:text-blue-400 transition-colors">
+          <div className="hidden sm:flex shrink-0 h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 border border-blue-400/20 text-blue-400 group-hover:text-blue-400 transition-colors">
             {icon}
           </div>
         )}
       </div>
 
-      <div className="mt-3 flex items-baseline justify-between gap-2">
+      <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
         <div className="text-2xl font-extrabold text-white tracking-tight font-mono">{value}</div>
         {badge && (
           <Badge variant={badgeVariant} size="sm" className="font-mono text-[10px]">
@@ -54,7 +54,9 @@ export function MetricCard({
         )}
       </div>
 
-      {subtitle && <p className="mt-2 text-[11px] text-slate-500 font-mono truncate">{subtitle}</p>}
+      {subtitle && (
+        <p className="mt-2 text-[11px] sm:text-xs text-slate-400 truncate">{subtitle}</p>
+      )}
     </Card>
   );
 

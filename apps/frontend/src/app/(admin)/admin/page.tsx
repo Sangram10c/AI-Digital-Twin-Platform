@@ -86,7 +86,9 @@ export default function AdminOverviewPage() {
           ].map((kpi) => (
             <div key={kpi.label} className="rounded-xl border border-slate-800 bg-[#0b101f] p-4">
               <p className="text-xs text-slate-400">{kpi.label}</p>
-              <p className="text-2xl font-bold text-white mt-1">{kpi.value.toLocaleString()}</p>
+              <p className="text-2xl font-bold text-white mt-1">
+                {kpi.value?.toLocaleString() ?? '\u2014'}
+              </p>
             </div>
           ))}
         </div>

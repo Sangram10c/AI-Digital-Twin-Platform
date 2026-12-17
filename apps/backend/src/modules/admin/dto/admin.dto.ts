@@ -50,6 +50,7 @@ export class AdminWorkspaceItemDto {
 
   @ApiProperty()
   ownerId!: string;
+  @ApiProperty({ type: String, nullable: true }) role!: string | null;
 
   @ApiPropertyOptional()
   ownerEmail?: string | null;

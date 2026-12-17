@@ -40,13 +40,13 @@ export function SearchToolbar({
         <Tabs value={mode} onValueChange={(val) => onModeChange(val as SearchMode)}>
           <TabsList className="bg-slate-900 border border-slate-800 h-8 p-0.5 rounded-lg">
             <TabsTrigger value="hybrid" className="text-xs px-3 h-7">
-              Hybrid (Vector + Fulltext)
+              Hybrid<span className="hidden sm:inline">&nbsp;(Vector + Fulltext)</span>
             </TabsTrigger>
             <TabsTrigger value="vector" className="text-xs px-3 h-7">
-              Semantic Vector
+              Semantic<span className="hidden sm:inline">&nbsp;Vector</span>
             </TabsTrigger>
             <TabsTrigger value="keyword" className="text-xs px-3 h-7">
-              Keyword (BM25)
+              Keyword<span className="hidden sm:inline">&nbsp;(BM25)</span>
             </TabsTrigger>
           </TabsList>
         </Tabs>

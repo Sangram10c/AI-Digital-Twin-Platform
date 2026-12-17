@@ -26,12 +26,14 @@ export interface RepositoryAnalytics {
   totalPullRequestsSynced?: number;
   totalIssues: number;
   totalIssuesSynced?: number;
+  totalSyncs?: number;
   syncSuccessRate: number;
   lastSyncedAt?: string | null;
 }
 
 export interface KnowledgeAnalytics {
   totalChunks: number;
+  totalDocumentation?: number;
   totalDocuments?: number;
   embeddedChunks: number;
   pendingChunks: number;
@@ -44,8 +46,8 @@ export interface SearchAnalytics {
   totalSearches: number;
   totalQueries?: number;
   averageLatencyMs: number;
-  p95LatencyMs: number;
-  cacheHitRate: number;
+  p95LatencyMs: number | null;
+  cacheHitRate: number | null;
   zeroResultQueries: number;
 }
 
@@ -75,13 +77,13 @@ export interface JobAnalytics {
   runningJobs: number;
   pendingJobs: number;
   jobFailureRate: number;
-  averageJobDurationMs: number;
+  averageJobDurationMs: number | null;
   successRate?: number;
 }
 
 export interface ComponentHealthInfo {
   component: string;
-  status: 'HEALTHY' | 'OPTIMAL' | 'DEGRADED' | 'UNHEALTHY' | 'UNKNOWN';
+  status: 'HEALTHY' | 'OPTIMAL' | 'DEGRADED' | 'CRITICAL' | 'UNHEALTHY' | 'UNKNOWN';
   message: string;
   lastCheckedAt?: string;
 }
@@ -89,7 +91,7 @@ export interface ComponentHealthInfo {
 export interface SystemHealthReport {
   status?: string;
   healthScore?: number;
-  overallStatus: 'HEALTHY' | 'OPTIMAL' | 'DEGRADED' | 'UNHEALTHY' | 'UNKNOWN';
+  overallStatus: 'HEALTHY' | 'OPTIMAL' | 'DEGRADED' | 'CRITICAL' | 'UNHEALTHY' | 'UNKNOWN';
   components: {
     repositorySync?: ComponentHealthInfo;
     embeddingPipeline?: ComponentHealthInfo;
@@ -124,7 +126,7 @@ export const analyticsService = {
         totalKnowledgeChunks: Number(summary.totalKnowledgeChunks ?? 0),
         totalConversations: Number(summary.totalConversations ?? 0),
         totalSearches: Number(summary.totalSearches ?? 0),
-        systemHealth: String(summary.systemHealth || 'HEALTHY'),
+        systemHealth: String(summary.systemHealth || 'UNKNOWN'),
         estimatedAiCostUsd: Number(summary.estimatedAiCostUsd ?? 0),
       };
     } catch {
@@ -152,7 +154,8 @@ export const analyticsService = {
         totalPullRequestsSynced: prs,
         totalIssues: issues,
         totalIssuesSynced: issues,
-        syncSuccessRate: metrics.syncSuccessRate ?? 100,
+        totalSyncs: metrics.totalSyncs,
+        syncSuccessRate: metrics.syncSuccessRate ?? 0,
         lastSyncedAt: metrics.lastSyncedAt,
       };
     } catch {
@@ -165,7 +168,7 @@ export const analyticsService = {
         totalPullRequestsSynced: 0,
         totalIssues: 0,
         totalIssuesSynced: 0,
-        syncSuccessRate: 100,
+        syncSuccessRate: 0,
         lastSyncedAt: null,
       };
     }
@@ -180,7 +183,7 @@ export const analyticsService = {
       const metrics = unwrapData<Partial<KnowledgeAnalytics>>(data);
       return {
         totalChunks: metrics.totalChunks ?? 0,
-        totalDocuments: metrics.totalSources ?? 0,
+        totalDocuments: metrics.totalDocumentation ?? metrics.totalDocuments ?? 0,
         embeddedChunks: metrics.embeddedChunks ?? 0,
         pendingChunks: metrics.pendingChunks ?? 0,
         failedChunks: metrics.failedChunks ?? 0,
@@ -207,13 +210,13 @@ export const analyticsService = {
     try {
       const { data } = await api.get(`/workspaces/${workspaceId}/analytics/search`);
       const metrics = unwrapData<Partial<SearchAnalytics>>(data);
-      const searches = metrics.totalSearches ?? 0;
+      const searches = metrics.totalQueries ?? metrics.totalSearches ?? 0;
       return {
         totalSearches: searches,
         totalQueries: searches,
         averageLatencyMs: metrics.averageLatencyMs ?? 0,
-        p95LatencyMs: metrics.p95LatencyMs ?? 0,
-        cacheHitRate: metrics.cacheHitRate ?? 0,
+        p95LatencyMs: metrics.p95LatencyMs ?? null,
+        cacheHitRate: metrics.cacheHitRate ?? null,
         zeroResultQueries: metrics.zeroResultQueries ?? 0,
       };
     } catch {
@@ -221,8 +224,8 @@ export const analyticsService = {
         totalSearches: 0,
         totalQueries: 0,
         averageLatencyMs: 0,
-        p95LatencyMs: 0,
-        cacheHitRate: 0,
+        p95LatencyMs: null,
+        cacheHitRate: null,
         zeroResultQueries: 0,
       };
     }
@@ -292,6 +295,8 @@ export const analyticsService = {
     try {
       const { data } = await api.get(`/workspaces/${workspaceId}/analytics/jobs`);
       const metrics = unwrapData<Partial<JobAnalytics>>(data);
+      const completed = metrics.completedJobs ?? 0;
+      const finished = completed + (metrics.failedJobs ?? 0);
       return {
         totalJobs: metrics.totalJobs ?? 0,
         completedJobs: metrics.completedJobs ?? 0,
@@ -299,8 +304,8 @@ export const analyticsService = {
         runningJobs: metrics.runningJobs ?? 0,
         pendingJobs: metrics.pendingJobs ?? 0,
         jobFailureRate: metrics.jobFailureRate ?? 0,
-        averageJobDurationMs: metrics.averageJobDurationMs ?? 0,
-        successRate: Math.max(0, 100 - (metrics.jobFailureRate ?? 0)),
+        averageJobDurationMs: metrics.averageJobDurationMs ?? null,
+        successRate: finished ? Math.round((100 * completed) / finished) : undefined,
       };
     } catch {
       return {
@@ -310,8 +315,7 @@ export const analyticsService = {
         runningJobs: 0,
         pendingJobs: 0,
         jobFailureRate: 0,
-        averageJobDurationMs: 0,
-        successRate: 100,
+        averageJobDurationMs: null,
       };
     }
   },
@@ -324,58 +328,12 @@ export const analyticsService = {
       const { data } = await api.get(`/workspaces/${workspaceId}/analytics/health`);
       const metrics = unwrapData<Partial<SystemHealthReport>>(data);
       return {
-        status: metrics.overallStatus || 'OPTIMAL',
-        healthScore: 100,
-        overallStatus: metrics.overallStatus || 'HEALTHY',
-        components: metrics.components || {
-          repositorySync: {
-            component: 'Repository Sync',
-            status: 'HEALTHY',
-            message: 'All repositories synchronized',
-          },
-          embeddingPipeline: {
-            component: 'Embedding Pipeline',
-            status: 'HEALTHY',
-            message: 'pgvector active',
-          },
-          hybridSearch: {
-            component: 'Hybrid Search',
-            status: 'HEALTHY',
-            message: 'BM25 + Dense vector operational',
-          },
-          aiProviders: {
-            component: 'AI Providers',
-            status: 'HEALTHY',
-            message: 'Inference active',
-          },
-          bullmqQueues: {
-            component: 'BullMQ Queues',
-            status: 'HEALTHY',
-            message: 'Background workers operational',
-          },
-          knowledgeCoverage: {
-            component: 'Knowledge Base',
-            status: 'HEALTHY',
-            message: 'Knowledge chunks up to date',
-          },
-        },
+        status: metrics.overallStatus ?? 'UNKNOWN',
+        overallStatus: metrics.overallStatus ?? 'UNKNOWN',
+        components: metrics.components ?? {},
       };
     } catch {
-      return {
-        status: 'OPTIMAL',
-        healthScore: 100,
-        overallStatus: 'HEALTHY',
-        components: {
-          repositorySync: { component: 'Repository Sync', status: 'HEALTHY', message: 'Active' },
-          embeddingPipeline: {
-            component: 'Embedding Pipeline',
-            status: 'HEALTHY',
-            message: 'Active',
-          },
-          hybridSearch: { component: 'Hybrid Search', status: 'HEALTHY', message: 'Active' },
-          aiProviders: { component: 'AI Providers', status: 'HEALTHY', message: 'Active' },
-        },
-      };
+      return { status: 'UNKNOWN', overallStatus: 'UNKNOWN', components: {} };
     }
   },
 };
@@ -385,6 +343,6 @@ const defaultOverview: OverviewKPI = {
   totalKnowledgeChunks: 0,
   totalConversations: 0,
   totalSearches: 0,
-  systemHealth: 'HEALTHY',
+  systemHealth: 'UNKNOWN',
   estimatedAiCostUsd: 0,
 };

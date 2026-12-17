@@ -1,12 +1,9 @@
 import Link from 'next/link';
-import Image from 'next/image';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { TwinOrbit } from '@/components/ui/twin-orbit';
 import { Card, CardTitle, CardDescription } from '@/components/ui/card';
 import { MotionCard } from '@/components/motion/motion-card';
 import { FadeIn } from '@/components/motion/fade-in';
 import { homeContent } from '@/content/home';
-import { siteContent } from '@/content/site';
 import {
   HowItWorksSection,
   DigitalTwinFlowSection,
@@ -96,53 +93,27 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center space-y-24 py-12 md:py-24">
-      {/* 02. Hero Section */}
-      <FadeIn className="mx-auto max-w-5xl px-4 text-center space-y-8">
-        {/* Official Hero Logo Badge */}
-        <div className="flex flex-col items-center justify-center space-y-4">
-          <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl border border-primary/30 bg-card p-2 shadow-2xl glow-ai">
-            <Image
-              src="/logo.png"
-              alt={`${siteContent.name} Logo`}
-              width={80}
-              height={80}
-              priority
-              className="h-full w-full object-cover rounded-xl"
-            />
+    <div className="home-stack flex flex-col items-center gap-16 md:gap-24 pb-20">
+      <FadeIn className="hero-stage mx-auto max-w-7xl w-full px-5 sm:px-8">
+        <div className="hero-copy">
+          <div className="hero-label">
+            <span />
+            {homeContent.hero.badge}
           </div>
-
-          <div className="inline-flex items-center gap-2">
-            <Badge variant="ai" size="md">
-              {homeContent.hero.badge}
-            </Badge>
-            <span className="text-xs text-muted-foreground">• {siteContent.name}</span>
+          <h1>
+            {homeContent.hero.title}
+            <span className="ai-gradient-text">{homeContent.hero.titleHighlight}</span>
+          </h1>
+          <p>{homeContent.hero.subtitle}</p>
+          <div className="hero-actions">
+            <Link href="/register">
+              {homeContent.hero.primaryCta} <span aria-hidden="true">&rarr;</span>
+            </Link>
+            <Link href="/features">{homeContent.hero.secondaryCta}</Link>
           </div>
         </div>
-
-        <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl text-foreground">
-          {homeContent.hero.title}
-          <span className="ai-gradient-text">{homeContent.hero.titleHighlight}</span>
-        </h1>
-
-        <p className="mx-auto max-w-2xl text-sm sm:text-base text-muted-foreground leading-relaxed">
-          {homeContent.hero.subtitle}
-        </p>
-
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <Link href="/register">
-            <Button size="lg" variant="ai" className="shadow-lg">
-              {homeContent.hero.primaryCta}
-            </Button>
-          </Link>
-          <Link href="/features">
-            <Button size="lg" variant="outline">
-              {homeContent.hero.secondaryCta}
-            </Button>
-          </Link>
-        </div>
+        <TwinOrbit />
       </FadeIn>
-
       {/* 03. Live RAG Conversation Demo */}
       <FadeIn className="mx-auto max-w-4xl px-4 w-full">
         <Card className="border border-slate-800/80 bg-[#0b101f] shadow-2xl overflow-hidden">
@@ -155,7 +126,7 @@ export default function LandingPage() {
                 {homeContent.liveDemo.title}
               </span>
             </div>
-            <span>{homeContent.liveDemo.caption}</span>
+            <span className="hidden sm:block">{homeContent.liveDemo.caption}</span>
           </div>
           <div className="p-5 sm:p-6 bg-[#0b101f] space-y-4">
             <div className="text-xs text-slate-300 font-mono space-y-1">

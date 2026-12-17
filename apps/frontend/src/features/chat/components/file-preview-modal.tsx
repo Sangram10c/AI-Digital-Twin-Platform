@@ -166,9 +166,9 @@ export function FilePreviewModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="border border-slate-800/90 bg-[#080d1a] shadow-2xl rounded-2xl max-w-4xl p-6 overflow-hidden">
+      <DialogContent className="border border-slate-800/90 bg-[#080d1a] shadow-2xl rounded-2xl max-w-4xl p-4 sm:p-6 overflow-y-auto">
         {/* Header Bar */}
-        <DialogHeader className="border-b border-slate-800/80 pb-4">
+        <DialogHeader className="border-b border-slate-800/80 pb-4 pr-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3 overflow-hidden min-w-0">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-400 shadow-inner">
@@ -221,7 +221,7 @@ export function FilePreviewModal({
             </div>
 
             {/* Badges and Actions */}
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <span className="text-[11px] font-mono text-slate-400 bg-slate-900/80 px-2 py-1 rounded-md border border-slate-800">
                 {totalLines} lines
               </span>

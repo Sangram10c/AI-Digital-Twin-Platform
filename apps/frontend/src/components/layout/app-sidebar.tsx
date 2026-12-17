@@ -207,7 +207,7 @@ export function AppSidebar() {
       aria-label="Sidebar Navigation"
     >
       {/* Workspace Switcher Header */}
-      <div className="flex h-14 items-center border-b border-border/80 px-3">
+      <div className="flex h-16 items-center border-b border-border/80 px-3">
         {isSidebarOpen ? (
           <WorkspaceSwitcher />
         ) : (
@@ -228,18 +228,28 @@ export function AppSidebar() {
             )}
             <nav className="space-y-0.5">
               {section.items.map((item) => {
-                const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
+                const isActive =
+                  pathname === item.href ||
+                  (pathname.startsWith(item.href + '/') &&
+                    !navSections.some((group) =>
+                      group.items.some(
+                        (child) =>
+                          child.href.length > item.href.length &&
+                          (pathname === child.href || pathname.startsWith(child.href + '/')),
+                      ),
+                    ));
 
                 const linkContent = (
                   <Link
                     href={item.href}
                     className={cn(
-                      'flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-xs font-medium transition-colors',
+                      'flex items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-sm font-medium transition-colors',
                       isActive
                         ? 'bg-primary/20 text-white border border-primary/30 font-semibold'
                         : 'text-slate-400 hover:bg-slate-800/60 hover:text-white',
                       !isSidebarOpen && 'justify-center px-0 h-10 w-10 mx-auto',
                     )}
+                    aria-label={item.title}
                     aria-current={isActive ? 'page' : undefined}
                   >
                     {item.icon && iconMap[item.icon]}
@@ -271,18 +281,14 @@ export function AppSidebar() {
         ))}
       </div>
 
-      {/* Footer info */}
-      {isSidebarOpen ? (
-        <div className="border-t border-border/80 p-3 text-[11px] text-muted-foreground flex items-center justify-between font-mono">
-          <span>v1.0.0</span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            Connected
-          </span>
-        </div>
-      ) : (
-        <div className="border-t border-border/80 p-3 flex justify-center">
-          <span className="h-2 w-2 rounded-full bg-emerald-400" title="System Connected" />
+      {isSidebarOpen && (
+        <div className="border-t border-border px-5 py-4">
+          <Link
+            href="/docs"
+            className="text-sm font-medium text-muted-foreground hover:text-foreground"
+          >
+            Documentation &rarr;
+          </Link>
         </div>
       )}
     </aside>

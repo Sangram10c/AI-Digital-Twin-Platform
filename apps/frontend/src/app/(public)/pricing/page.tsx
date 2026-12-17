@@ -24,7 +24,7 @@ export default function PricingPage() {
       </FadeIn>
 
       {/* Pricing Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {pricingContent.tiers.map((tier) => (
           <MotionCard
             key={tier.id}
@@ -38,7 +38,7 @@ export default function PricingPage() {
             }`}
           >
             {tier.highlighted && tier.badge && (
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2">
+              <div className="absolute top-0 right-0">
                 <Badge variant="ai" size="sm">
                   {tier.badge}
                 </Badge>
@@ -47,7 +47,7 @@ export default function PricingPage() {
 
             <div className="space-y-5">
               <div>
-                <CardTitle className="text-lg font-bold text-white">{tier.name}</CardTitle>
+                <CardTitle className="pr-24 text-lg font-bold text-white">{tier.name}</CardTitle>
                 <CardDescription className="mt-1 text-xs text-slate-400 leading-relaxed">
                   {tier.description}
                 </CardDescription>

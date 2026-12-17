@@ -22,24 +22,27 @@ export function AdminSystemHealth({ health, readiness }: AdminSystemHealthProps)
     },
     {
       name: 'PostgreSQL Database & pgvector',
-      type: 'Primary Persistence & 768d Vector Store',
-      status: readiness?.status === 'ok' ? 'HEALTHY' : 'DEGRADED',
+      type: 'Database connection',
+      status:
+        readiness?.checks?.database === 'up'
+          ? 'HEALTHY'
+          : readiness?.checks?.database === 'down'
+            ? 'DEGRADED'
+            : 'UNKNOWN',
       icon: '🐘',
       metric: 'Prisma Connection Pool',
     },
     {
       name: 'Redis Cache & Pub/Sub',
       type: 'In-Memory Cache & RRF Reranking Store',
-      status: readiness?.status === 'ok' ? 'HEALTHY' : 'DEGRADED',
+      status:
+        readiness?.checks?.redis === 'up'
+          ? 'HEALTHY'
+          : readiness?.checks?.redis === 'down'
+            ? 'DEGRADED'
+            : 'UNKNOWN',
       icon: '🟥',
       metric: 'Redis ≥ 5.0 (BullMQ)',
-    },
-    {
-      name: 'BullMQ Job Processor',
-      type: 'Distributed Async Worker Pipelines',
-      status: 'HEALTHY',
-      icon: '🔄',
-      metric: 'Async Jobs Engine',
     },
   ];
 
@@ -55,11 +58,11 @@ export function AdminSystemHealth({ health, readiness }: AdminSystemHealthProps)
           dot
           className="font-mono text-[10px]"
         >
-          {isHealthy ? 'All Systems Operational' : 'Degraded Telemetry'}
+          {isHealthy ? 'API and readiness checks passed' : 'Degraded Telemetry'}
         </Badge>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {components.map((c) => (
           <Card
             key={c.name}
@@ -83,7 +86,6 @@ export function AdminSystemHealth({ health, readiness }: AdminSystemHealthProps)
 
             <div className="text-[10px] text-slate-400 font-mono pt-1 border-t border-slate-800/60 flex justify-between">
               <span>{c.metric}</span>
-              <span className="text-emerald-400">Online</span>
             </div>
           </Card>
         ))}

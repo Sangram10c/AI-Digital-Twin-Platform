@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { createPortal } from 'react-dom';
 import { cn } from '@/utils/cn';
 
 interface DialogContextType {
@@ -40,10 +41,10 @@ export function DialogContent({
   children: React.ReactNode;
 }) {
   const context = React.useContext(DialogContext);
-  if (!context?.open) return null;
+  if (!context?.open || typeof document === 'undefined') return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity duration-200"
@@ -54,7 +55,7 @@ export function DialogContent({
         role="dialog"
         aria-modal="true"
         className={cn(
-          'relative z-50 w-full max-w-lg rounded-xl border border-border bg-card p-6 text-card-foreground shadow-2xl transition-all duration-200 animate-in fade-in-0 zoom-in-95',
+          'relative z-50 w-full max-h-[calc(100dvh-2rem)] overflow-y-auto max-w-lg rounded-xl border border-border bg-card p-6 text-card-foreground shadow-2xl transition-all duration-200 animate-in fade-in-0 zoom-in-95',
           className,
         )}
       >
@@ -80,7 +81,8 @@ export function DialogContent({
         </button>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

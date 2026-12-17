@@ -1,11 +1,12 @@
-/**
- * Dashboard Page (Placeholder)
- */
+'use client';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useWorkspaceStore } from '@/store/workspace.store';
 export default function DashboardPage() {
-  return (
-    <div>
-      <h1 className="text-2xl font-bold">Dashboard</h1>
-      <p className="mt-2 text-gray-600">Dashboard content will be implemented here.</p>
-    </div>
-  );
+  const router = useRouter();
+  useEffect(() => {
+    const slug = useWorkspaceStore.getState().currentWorkspace?.slug;
+    router.replace(slug ? '/' + encodeURIComponent(slug) + '/dashboard' : '/workspaces');
+  }, [router]);
+  return <p role="status">Opening workspace...</p>;
 }

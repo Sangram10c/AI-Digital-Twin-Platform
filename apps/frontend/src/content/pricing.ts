@@ -104,9 +104,9 @@ export const pricingContent: PricingContent = {
         'Dedicated Technical Architecture Support',
         'Service Level Agreement (SLA)',
       ],
-      cta: 'Contact Us',
+      cta: 'Explore deployment options',
       ctaVariant: 'outline',
-      href: '/register',
+      href: '/docs',
     },
   ],
   faq: [
@@ -135,7 +135,7 @@ export const pricingContent: PricingContent = {
     title: 'Need a custom deployment or on-premise setup?',
     description:
       'We offer self-hosted Ollama local engine support and dedicated VPC hosting for high-security environments.',
-    actionText: 'Contact Enterprise Support →',
-    actionHref: '/register',
+    actionText: 'View architecture',
+    actionHref: '/architecture',
   },
 };

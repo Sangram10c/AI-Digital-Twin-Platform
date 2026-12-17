@@ -79,14 +79,14 @@ export default function WorkspacesPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto p-4 sm:p-6">
+    <div className="space-y-6 max-w-6xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-white tracking-tight sm:text-3xl">
             Your Workspaces
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 mt-1">
-            Select a project workspace to enter its AI engineering intelligence context.
+            Choose a workspace to explore its repositories, search history, and conversations.
           </p>
         </div>
         <Button onClick={() => setCreateModalOpen(true)} size="sm" variant="ai" className="text-xs">

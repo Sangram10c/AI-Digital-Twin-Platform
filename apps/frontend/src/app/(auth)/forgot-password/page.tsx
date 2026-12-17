@@ -92,11 +92,14 @@ export default function ForgotPasswordPage() {
         ) : (
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300">Email Address</label>
+              <label htmlFor="email" className="text-xs font-semibold text-slate-300">
+                Email Address
+              </label>
               <Input
                 type="email"
                 placeholder="developer@company.com"
                 autoComplete="email"
+                id="email"
                 {...register('email')}
                 className="bg-slate-900/60 border-slate-800 focus:border-blue-500 text-white text-xs"
               />

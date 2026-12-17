@@ -32,7 +32,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       'relative inline-flex items-center justify-center font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none cursor-pointer rounded-xl overflow-hidden';
 
     const variants = {
-      default: 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-md shadow-primary/20',
+      default: 'bg-primary text-white hover:bg-primary/90 shadow-md shadow-primary/20',
       secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
       outline:
         'border border-slate-800 bg-[#0b101f] text-slate-200 hover:border-blue-500/60 hover:text-white hover:bg-slate-900',
@@ -40,12 +40,12 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       destructive:
         'bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-md shadow-destructive/20',
       link: 'text-primary underline-offset-4 hover:underline p-0 h-auto font-normal',
-      ai: 'bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 border border-indigo-400/30',
+      ai: 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 border border-indigo-400/30',
     };
 
     const sizes = {
-      sm: 'h-8 px-3.5 text-xs gap-1.5',
-      md: 'h-9 px-4 text-xs sm:text-sm gap-2',
+      sm: 'h-9 px-4 text-[13px] gap-1.5',
+      md: 'h-10 px-4 text-sm gap-2',
       lg: 'h-11 px-6 text-sm sm:text-base gap-2.5',
       icon: 'h-9 w-9 p-0',
     };

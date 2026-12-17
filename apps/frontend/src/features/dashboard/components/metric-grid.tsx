@@ -16,7 +16,7 @@ export function MetricGrid({ overview, repoCount, totalConversations, slug }: Me
   const searchCount = overview?.totalSearches ?? 0;
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
       {/* 1. Connected Repositories */}
       <MetricCard
         title="Connected Repositories"

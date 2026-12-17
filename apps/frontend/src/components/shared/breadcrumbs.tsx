@@ -41,6 +41,11 @@ export function Breadcrumbs({
   const generatedItems = React.useMemo(() => {
     if (items) return items;
     const segments = pathname.split('/').filter(Boolean);
+    if (pathname === '/settings/integrations/github') {
+      if (!currentWorkspace)
+        return [{ label: 'Workspaces', href: '/workspaces' }, { label: 'GitHub Integration' }];
+      segments.unshift(currentWorkspace.slug);
+    }
     if (segments.length === 0) return [];
 
     return segments.map((seg, i) => {

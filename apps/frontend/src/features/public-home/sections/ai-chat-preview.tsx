@@ -1,10 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import * as React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+
 import { FadeIn } from '@/components/motion/fade-in';
 import { CitationPreview, type CitationItem } from '../components/citation-preview';
 import { homeContent } from '@/content/home';
@@ -63,7 +64,7 @@ export function AiChatPreviewSection() {
       <FadeIn>
         <Card className="border border-slate-800/80 bg-[#0b101f] shadow-2xl overflow-hidden rounded-2xl">
           {/* Top App Bar Preview */}
-          <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900/60 px-5 py-3 text-xs">
+          <div className="preview-toolbar flex flex-wrap gap-2 items-center justify-between border-b border-slate-800 bg-slate-900/60 px-5 py-3 text-xs">
             <div className="flex items-center gap-2 font-mono">
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
               <span className="font-semibold text-white">AI Engineering Assistant</span>
@@ -99,7 +100,7 @@ export function AiChatPreviewSection() {
                 </div>
                 <div className="space-y-1 max-w-xl">
                   <div className="text-[11px] font-medium text-slate-400">Team Member</div>
-                  <div className="rounded-2xl rounded-tl-xs bg-slate-900 border border-slate-800 p-4 text-xs text-slate-200 leading-relaxed">
+                  <div className="preview-question rounded-2xl rounded-tl-xs bg-slate-900 border border-slate-800 p-4 text-xs text-slate-200 leading-relaxed">
                     {chatPreview.question}
                   </div>
                 </div>
@@ -116,7 +117,7 @@ export function AiChatPreviewSection() {
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-purple-600 text-white font-bold text-xs shadow-md shadow-purple-500/30">
                   DT
                 </div>
-                <div className="space-y-3 flex-1">
+                <div className="space-y-3 min-w-0 flex-1">
                   <div className="flex items-center justify-between text-[11px]">
                     <span className="font-semibold text-purple-400">AI Digital Twin</span>
                     <span className="text-slate-400 font-mono text-[10px]">
@@ -124,7 +125,7 @@ export function AiChatPreviewSection() {
                     </span>
                   </div>
 
-                  <div className="rounded-2xl rounded-tl-xs border border-slate-800 bg-slate-900/90 p-4 text-xs text-slate-200 space-y-3 leading-relaxed">
+                  <div className="preview-answer rounded-2xl rounded-tl-xs border border-slate-800 bg-slate-900/90 p-4 text-xs text-slate-200 space-y-3 leading-relaxed">
                     <p>
                       User login is handled through <strong>secure token rotation</strong> with
                       short-lived session tokens (15m) and protected refresh tokens (7d){' '}
@@ -183,7 +184,7 @@ export function AiChatPreviewSection() {
             </div>
 
             {/* Right Column: Source Citations & Provenance Inspector (5 cols) */}
-            <div className="lg:col-span-5 p-5 sm:p-6 space-y-4 bg-slate-950/40">
+            <div className="preview-sources lg:col-span-5 p-5 sm:p-6 space-y-4 bg-slate-950/40">
               <div className="flex items-center justify-between border-b border-slate-800 pb-2">
                 <span className="text-xs font-bold text-white flex items-center gap-2">
                   📑 {chatPreview.sourcesTitle}
@@ -217,13 +218,9 @@ export function AiChatPreviewSection() {
 
               <div className="pt-2 flex items-center justify-between text-[11px] text-slate-400 border-t border-slate-800">
                 <span>{chatPreview.sourcesCaption}</span>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="text-xs h-7 text-blue-400 hover:text-blue-300"
-                >
-                  Explore Knowledge →
-                </Button>
+                <Link href="/docs" className="text-xs h-7 text-blue-400 hover:text-blue-300">
+                  Explore Knowledge &rarr;
+                </Link>
               </div>
             </div>
           </div>

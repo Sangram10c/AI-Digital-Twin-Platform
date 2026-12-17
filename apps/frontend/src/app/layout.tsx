@@ -20,15 +20,6 @@ export const metadata: Metadata = {
     'Software Development',
   ],
   authors: [{ name: 'AI Digital Twin Team' }],
-  icons: {
-    icon: [
-      { url: '/favicon.ico' },
-      { url: '/icon.png', type: 'image/png' },
-      { url: '/logo.png', type: 'image/png' },
-    ],
-    shortcut: ['/favicon.ico'],
-    apple: [{ url: '/apple-icon.png' }, { url: '/logo.png' }],
-  },
   openGraph: {
     type: 'website',
     locale: 'en_US',
@@ -58,11 +49,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning className="dark">
-      <head>
-        <link rel="icon" href="/favicon.ico" sizes="any" />
-        <link rel="icon" href="/icon.png" type="image/png" />
-        <link rel="apple-touch-icon" href="/logo.png" />
-      </head>
       <body className="min-h-screen bg-background text-foreground antialiased selection:bg-primary/20 selection:text-primary">
         <AppProviders>{children}</AppProviders>
       </body>

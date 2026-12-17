@@ -96,7 +96,7 @@ export default function SecurityPage() {
         <h3 className="text-lg font-bold text-white">{securityContent.callout.title}</h3>
         <p className="text-xs text-slate-400">{securityContent.callout.description}</p>
         <div className="pt-1">
-          <Link href="/register">
+          <Link href="/architecture">
             <Button size="sm" variant="outline" className="text-xs">
               {securityContent.callout.cta}
             </Button>

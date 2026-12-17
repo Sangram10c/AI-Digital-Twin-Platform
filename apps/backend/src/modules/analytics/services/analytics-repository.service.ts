@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import {
+  Prisma,
   EmbeddingStatus,
   JobStatus,
   MessageRole,
@@ -141,13 +142,13 @@ export class AnalyticsRepositoryService {
       return !latest || s.completedAt > latest ? s.completedAt : latest;
     }, null);
 
-    const totalSyncs = syncStats.length;
     const successfulSyncs = syncStats.filter(
       (s) => s.status === JobStatus.COMPLETED,
     ).length;
     const syncFailureCount = syncStats.filter(
       (s) => s.status === JobStatus.FAILED,
     ).length;
+    const totalSyncs = successfulSyncs + syncFailureCount;
     const syncSuccessRate =
       totalSyncs > 0 ? (successfulSyncs / totalSyncs) * 100 : 100;
 
@@ -167,6 +168,7 @@ export class AnalyticsRepositoryService {
       totalReleases: releasesCount,
       totalContributors: contributorsCount,
       lastSyncedAt: latestSync,
+      totalSyncs,
       syncSuccessRate: Math.round(syncSuccessRate * 100) / 100,
       syncFailureCount,
       staleRepositoryCount: staleCount,
@@ -293,7 +295,7 @@ export class AnalyticsRepositoryService {
       searchesByTypeGrouped,
       zeroResultCount,
       latencyAgg,
-      cacheStats,
+      searchTiming,
       topTerms,
     ] = await Promise.all([
       this.prisma.searchHistory.count({ where: baseSearchWhere }),
@@ -310,11 +312,16 @@ export class AnalyticsRepositoryService {
         where: searchWhere,
         _avg: { latencyMs: true },
       }),
-      this.prisma.searchCache.count({
-        where: {
-          expiresAt: { gt: new Date() },
-        },
-      }),
+      this.prisma.$queryRaw<
+        { hits: number; misses: number; p95: number | null }[]
+      >`
+        SELECT count(*) FILTER (WHERE search_filters->'cacheHit'='true'::jsonb)::int AS hits,
+        count(*) FILTER (WHERE search_filters->'cacheHit'='false'::jsonb)::int AS misses,
+        percentile_disc(0.95) WITHIN GROUP (ORDER BY latency_ms) AS p95
+        FROM search_histories
+        WHERE workspace_id=${workspaceId}::uuid
+        ${repositoryId ? Prisma.sql`AND repository_id=${repositoryId}::uuid` : Prisma.empty}
+        ${dateRange ? Prisma.sql`AND created_at BETWEEN ${dateRange.start} AND ${dateRange.end}` : Prisma.empty}`,
       this.prisma.searchHistory.groupBy({
         by: ['query'],
         where: searchWhere,
@@ -343,10 +350,12 @@ export class AnalyticsRepositoryService {
       totalSearchesPeriod > 0 ? totalSearchesPeriod : totalSearchesAllTime;
     const zeroResultRate =
       effectiveSearches > 0 ? (zeroResultCount / effectiveSearches) * 100 : 0;
-    const cacheHitCount = cacheStats;
-    const totalCacheQueries = cacheHitCount + effectiveSearches;
-    const cacheHitRate =
-      totalCacheQueries > 0 ? (cacheHitCount / totalCacheQueries) * 100 : 0;
+    const {
+      hits: cacheHitCount,
+      misses: cacheMissCount,
+      p95,
+    } = searchTiming[0];
+    const sampled = cacheHitCount + cacheMissCount;
 
     return {
       totalSearches: totalSearchesAllTime,
@@ -355,10 +364,12 @@ export class AnalyticsRepositoryService {
       zeroResultQueries: zeroResultCount,
       zeroResultRate: Math.round(zeroResultRate * 100) / 100,
       averageLatencyMs: Math.round(latencyAgg?._avg?.latencyMs || 0),
-      p95LatencyMs: Math.round((latencyAgg?._avg?.latencyMs || 0) * 1.5),
+      p95LatencyMs: p95,
       cacheHitCount,
-      cacheMissCount: totalSearchesPeriod,
-      cacheHitRate: Math.round(cacheHitRate * 100) / 100,
+      cacheMissCount,
+      cacheHitRate: sampled
+        ? Math.round((cacheHitCount * 10000) / sampled) / 100
+        : null,
       topSearchTerms: topTerms.map((t) => ({
         query: t.query,
         count: t._count?.query || 0,
@@ -484,10 +495,13 @@ export class AnalyticsRepositoryService {
           estimatedCostUsd: true,
         },
       }),
-      this.prisma.modelUsage.aggregate({
-        where: usageWhere,
-        _avg: { latencyMs: true },
-      }),
+      this.prisma.$queryRaw<{ p95: number | null; avg: number | null }[]>`SELECT
+        percentile_disc(0.95) WITHIN GROUP (ORDER BY m.latency_ms) AS p95, round(avg(m.latency_ms))::int AS avg
+        FROM model_usages m
+        JOIN conversations c ON c.id=m.conversation_id
+        WHERE c.workspace_id=${workspaceId}::uuid
+        ${repositoryId ? Prisma.sql`AND c.repository_id=${repositoryId}::uuid` : Prisma.empty}
+        ${dateRange ? Prisma.sql`AND m.created_at BETWEEN ${dateRange.start} AND ${dateRange.end}` : Prisma.empty}`,
       this.prisma.providerFailure.count({
         where: {
           workspaceId,
@@ -526,8 +540,8 @@ export class AnalyticsRepositoryService {
       totalCompletionTokens: tokenAgg?._sum?.completionTokens || 0,
       totalTokens: tokenAgg?._sum?.totalTokens || 0,
       estimatedCostUsd: Math.round(totalCostNumber * 1000) / 1000,
-      averageLatencyMs: Math.round(latencyAgg?._avg?.latencyMs || 0),
-      p95LatencyMs: Math.round((latencyAgg?._avg?.latencyMs || 0) * 1.6),
+      averageLatencyMs: latencyAgg[0].avg ?? 0,
+      p95LatencyMs: latencyAgg[0].p95,
       failureCount,
       failureRate: Math.round(failureRate * 100) / 100,
       rateLimitHits: 0,
@@ -621,6 +635,7 @@ export class AnalyticsRepositoryService {
       runningJobs,
       pendingJobs,
       jobsByTypeGrouped,
+      durations,
     ] = await Promise.all([
       this.prisma.backgroundJob.count({ where: jobWhere }),
       this.prisma.backgroundJob.count({
@@ -643,16 +658,28 @@ export class AnalyticsRepositoryService {
         where: jobWhere,
         _count: { _all: true },
       }),
+      this.prisma.$queryRaw<{ kind: string | null; ms: number | null }[]>`
+        SELECT job_type::text AS kind, round(avg(extract(epoch FROM completed_at-started_at)*1000))::int AS ms
+        FROM background_jobs
+        WHERE workspace_id=${workspaceId}::uuid
+        AND status='COMPLETED' AND completed_at>=started_at
+        ${dateRange ? Prisma.sql`AND created_at BETWEEN ${dateRange.start} AND ${dateRange.end}` : Prisma.empty}
+        GROUP BY ROLLUP(job_type)`,
     ]);
 
     const jobsByType: Record<
       string,
-      { total: number; failed: number; avgDurationMs: number }
+      { total: number; failed: number; avgDurationMs: number | null }
     > = {};
 
     for (const j of jobsByTypeGrouped) {
       if (!jobsByType[j.jobType]) {
-        jobsByType[j.jobType] = { total: 0, failed: 0, avgDurationMs: 0 };
+        jobsByType[j.jobType] = {
+          total: 0,
+          failed: 0,
+          avgDurationMs:
+            durations.find((d) => d.kind === j.jobType)?.ms ?? null,
+        };
       }
       jobsByType[j.jobType].total += j._count._all;
       if (j.status === JobStatus.FAILED) {
@@ -669,7 +696,7 @@ export class AnalyticsRepositoryService {
       runningJobs,
       pendingJobs,
       jobFailureRate: Math.round(failureRate * 100) / 100,
-      averageJobDurationMs: 1200,
+      averageJobDurationMs: durations.find((d) => d.kind === null)?.ms ?? null,
       jobsByType,
       deadLetterCount: failedJobs,
     };
@@ -689,6 +716,7 @@ export class AnalyticsRepositoryService {
       totalConvs,
       totalSearches,
       tokenAgg,
+      providerRows,
       activeJobs,
     ] = await Promise.all([
       this.prisma.workspace.count({ where: { deletedAt: null } }),
@@ -713,6 +741,15 @@ export class AnalyticsRepositoryService {
           : {},
         _sum: { totalTokens: true, estimatedCostUsd: true },
       }),
+      this.prisma.modelUsage.groupBy({
+        by: ['provider', 'model'],
+        where: dateRange
+          ? { createdAt: { gte: dateRange.start, lte: dateRange.end } }
+          : {},
+        _sum: { totalTokens: true },
+        _count: { _all: true },
+        _avg: { latencyMs: true },
+      }),
       this.prisma.backgroundJob.count({
         where: { status: { in: [JobStatus.PENDING, JobStatus.RUNNING] } },
       }),
@@ -733,9 +770,17 @@ export class AnalyticsRepositoryService {
       totalSearches,
       totalTokens: tokenAgg?._sum?.totalTokens || 0,
       estimatedCostUsd: Math.round(totalCostNum * 1000) / 1000,
-      globalHealthStatus: 'HEALTHY' as const,
+      globalHealthStatus: null,
       activeJobs,
-      period: 'all-time',
+      period: dateRange ? 'custom' : 'all-time',
+      providers: providerRows.map((r) => ({
+        provider: r.provider,
+        model: r.model,
+        calls: r._count._all,
+        totalTokens: r._sum.totalTokens ?? 0,
+        averageLatencyMs:
+          r._avg.latencyMs == null ? null : Math.round(r._avg.latencyMs),
+      })),
       generatedAt: new Date(),
     };
   }

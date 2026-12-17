@@ -18,7 +18,7 @@ export function AnimatedBackground({
     <div
       aria-hidden="true"
       className={cn(
-        'pointer-events-none fixed inset-0 z-0 overflow-hidden select-none bg-[#050811]',
+        'pointer-events-none fixed inset-0 z-0 overflow-hidden select-none bg-background',
         className,
       )}
     >

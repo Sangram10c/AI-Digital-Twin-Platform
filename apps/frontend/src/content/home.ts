@@ -127,10 +127,10 @@ export interface HomeContent {
 export const homeContent: HomeContent = {
   hero: {
     badge: 'Intelligent Project Assistant',
-    title: 'Your Projects, Understood by ',
-    titleHighlight: 'AI.',
+    title: 'Your codebase, ',
+    titleHighlight: 'understood.',
     subtitle:
-      'Connect your software projects, keep your knowledge in one place, and ask questions in plain language with verified answers.',
+      'Ask questions about your code, commits, and pull requests. Follow each answer back to the source.',
     primaryCta: 'Get Started Free',
     secondaryCta: 'Explore the Platform',
   },

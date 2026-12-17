@@ -44,7 +44,7 @@ export function AnalyticsHeader({
         </p>
       </div>
 
-      <div className="flex items-center gap-2.5 flex-wrap">
+      <div className="flex items-center gap-2.5 flex-wrap [&>div:first-child]:w-auto">
         {/* Time Range Selector */}
         <Tabs value={timeRange} onValueChange={(val) => onTimeRangeChange(val as TimeRangeFilter)}>
           <TabsList className="bg-slate-900 border border-slate-800 h-8 p-0.5 rounded-lg">

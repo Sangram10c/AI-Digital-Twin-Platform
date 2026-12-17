@@ -129,6 +129,6 @@ export const securityContent: SecurityContent = {
   callout: {
     title: 'Have specific compliance or enterprise security questions?',
     description: 'Learn more about our dedicated VPC hosting and on-premise deployment options.',
-    cta: 'Contact Security Team →',
+    cta: 'View security architecture',
   },
 };

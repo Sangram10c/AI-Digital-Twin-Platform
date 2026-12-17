@@ -58,14 +58,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   return (
-    <div className="relative min-h-screen bg-background">
+    <div className="admin-shell relative min-h-screen bg-background">
       <AnimatedBackground variant="subtle" />
 
       {/* Admin Elevated Top Bar */}
       <header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between border-b border-border bg-card/80 px-4 sm:px-6 backdrop-blur-md">
         <div className="flex items-center gap-3">
           <Logo size="sm" href="/admin" subtitle="Admin Console" priority />
-          <Badge variant="ai" size="sm">
+          <Badge className="hidden sm:inline-flex" variant="ai" size="sm">
             Platform Operator
           </Badge>
         </div>

@@ -333,6 +333,7 @@ export class SearchService {
           latencyMs: response.timing.totalMs,
           searchFilters: {
             ...filters,
+            cacheHit: response.timing.cacheHit,
             dateFrom: filters.dateFrom?.toISOString() ?? null,
             dateTo: filters.dateTo?.toISOString() ?? null,
           },

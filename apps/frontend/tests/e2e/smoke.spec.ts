@@ -6,16 +6,16 @@ test.describe('Phase 01 Foundation & Design System Smoke Tests', () => {
     await expect(page.locator('body')).toBeVisible();
     await expect(page.getByText('AI Digital Twin').first()).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Start Free Workspace/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Get Started Free/i }).first()).toBeVisible();
   });
 
   test('features page loads successfully', async ({ page }) => {
     await page.goto('/features');
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      /Deep Engineering Intelligence/i,
+      /Everything You Need to Understand/i,
     );
-    await expect(page.getByText(/Hybrid Search Engine/i)).toBeVisible();
-    await expect(page.getByText(/10-Step AI \/ RAG Chat Engine/i)).toBeVisible();
+    await expect(page.getByText(/Find Information Faster/i)).toBeVisible();
+    await expect(page.getByText(/Ask Questions Naturally/i)).toBeVisible();
   });
 
   test('login and registration pages render forms', async ({ page }) => {
@@ -27,21 +27,36 @@ test.describe('Phase 01 Foundation & Design System Smoke Tests', () => {
     await expect(page.getByRole('heading', { name: /Create your account/i })).toBeVisible();
   });
 
-  test('workspaces page renders workspace list', async ({ page }) => {
+  test('signed-out workspace routes require login', async ({ page }) => {
     await page.goto('/workspaces');
-    await expect(page.getByRole('heading', { name: 'Workspaces' })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Create Workspace/i })).toBeVisible();
+    await expect(page).toHaveURL(/\/login\?redirect=%2Fworkspaces/);
   });
-
+  test('documentation alias is public and the knowledge link opens docs', async ({ page }) => {
+    await page.goto('/documentation');
+    await expect(page.getByPlaceholder(/Search documentation/i)).toBeVisible();
+    await page.goto('/');
+    await page.getByRole('link', { name: /Explore Knowledge/ }).click();
+    await expect(page).toHaveURL(/\/docs$/);
+  });
   test('theme toggle switches dark/light class on html element', async ({ page }) => {
     await page.goto('/');
     const html = page.locator('html');
-    await expect(html).toHaveClass(/dark|light/);
-
-    const themeBtn = page.getByRole('button', { name: /Toggle theme/i });
-    if (await themeBtn.isVisible()) {
-      await themeBtn.click();
-      await expect(html).toBeVisible();
-    }
+    await expect(html).toHaveClass(/dark/);
+    await page.getByRole('button', { name: 'Toggle theme', exact: true }).click();
+    await expect(html).toHaveClass(/light/);
+    await page.reload();
+    await expect(html).toHaveClass(/light/);
+  });
+  test('mobile menu fits narrow screens and opens pricing', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto('/');
+    const menu = page.getByRole('button', { name: 'Toggle navigation' });
+    await menu.click();
+    await expect(menu).toHaveAttribute('aria-expanded', 'true');
+    await page.locator('header').getByRole('link', { name: 'Pricing' }).click();
+    await expect(page).toHaveURL(/\/pricing$/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      360,
+    );
   });
 });

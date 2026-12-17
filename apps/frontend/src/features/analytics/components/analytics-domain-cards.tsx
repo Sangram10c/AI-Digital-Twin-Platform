@@ -58,7 +58,7 @@ export function AnalyticsDomainCards({
           <div className="flex justify-between p-2 rounded-lg bg-slate-900/60 border border-slate-800/80">
             <span className="text-slate-400">Sync Success Rate</span>
             <Badge variant="success" size="sm" className="font-mono text-[10px]">
-              {repository?.syncSuccessRate ?? 100}%
+              {repository?.totalSyncs ? repository.syncSuccessRate + '%' : '\u2014'}
             </Badge>
           </div>
         </CardContent>
@@ -92,7 +92,7 @@ export function AnalyticsDomainCards({
           <div className="flex justify-between p-2 rounded-lg bg-slate-900/60 border border-slate-800/80">
             <span className="text-slate-400">Coverage Rate</span>
             <Badge variant="ai" size="sm" className="font-mono text-[10px]">
-              {knowledge?.embeddingCoverageRate ?? 100}%
+              {knowledge?.totalChunks ? knowledge.embeddingCoverageRate + '%' : '\u2014'}
             </Badge>
           </div>
         </CardContent>
@@ -119,12 +119,14 @@ export function AnalyticsDomainCards({
           </div>
           <div className="flex justify-between p-2 rounded-lg bg-slate-900/60 border border-slate-800/80">
             <span className="text-slate-400">P95 Latency</span>
-            <span className="text-white font-bold">{search?.p95LatencyMs ?? 0}ms</span>
+            <span className="text-white font-bold">
+              {search?.p95LatencyMs == null ? '\u2014' : search.p95LatencyMs + 'ms'}
+            </span>
           </div>
           <div className="flex justify-between p-2 rounded-lg bg-slate-900/60 border border-slate-800/80">
             <span className="text-slate-400">Cache Hit Rate</span>
             <span className="text-emerald-400 font-bold">
-              {((search?.cacheHitRate ?? 0) * 100).toFixed(0)}%
+              {search?.cacheHitRate == null ? '\u2014' : search.cacheHitRate.toFixed(0) + '%'}
             </span>
           </div>
         </CardContent>
@@ -152,7 +154,9 @@ export function AnalyticsDomainCards({
           </div>
           <div className="flex justify-between p-2 rounded-lg bg-slate-900/60 border border-slate-800/80">
             <span className="text-slate-400">Avg AI Latency</span>
-            <span className="text-white font-bold">{ai?.averageLatencyMs ?? 0}ms</span>
+            <span className="text-white font-bold">
+              {ai?.totalModelCalls ? ai.averageLatencyMs + 'ms' : '\u2014'}
+            </span>
           </div>
           <div className="flex justify-between p-2 rounded-lg bg-slate-900/60 border border-slate-800/80">
             <span className="text-slate-400">Est. Spend</span>
@@ -218,7 +222,9 @@ export function AnalyticsDomainCards({
           </div>
           <div className="flex justify-between p-2 rounded-lg bg-slate-900/60 border border-slate-800/80">
             <span className="text-slate-400">Avg Job Duration</span>
-            <span className="text-white font-bold">{jobs?.averageJobDurationMs ?? 0}ms</span>
+            <span className="text-white font-bold">
+              {jobs?.averageJobDurationMs == null ? '\u2014' : jobs.averageJobDurationMs + 'ms'}
+            </span>
           </div>
         </CardContent>
       </Card>

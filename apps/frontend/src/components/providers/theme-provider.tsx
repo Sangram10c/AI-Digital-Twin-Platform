@@ -18,18 +18,27 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+function subscribeToTheme(notify: () => void) {
+  window.addEventListener('storage', notify);
+  window.addEventListener('adt-theme-change', notify);
+  return () => {
+    window.removeEventListener('storage', notify);
+    window.removeEventListener('adt-theme-change', notify);
+  };
+}
 export function ThemeProvider({
   children,
   defaultTheme = 'dark',
   storageKey = 'adt-theme',
 }: ThemeProviderProps) {
-  const [theme, setThemeState] = useState<Theme>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem(storageKey) as Theme | null;
-      if (saved) return saved;
-    }
-    return defaultTheme;
-  });
+  const theme = React.useSyncExternalStore<Theme>(
+    subscribeToTheme,
+    () => {
+      const saved = localStorage.getItem(storageKey);
+      return saved === 'light' || saved === 'dark' || saved === 'system' ? saved : defaultTheme;
+    },
+    () => defaultTheme,
+  );
 
   const [systemTheme, setSystemTheme] = useState<'dark' | 'light'>('dark');
 
@@ -59,8 +68,8 @@ export function ThemeProvider({
   const setTheme = (newTheme: Theme) => {
     if (typeof window !== 'undefined') {
       localStorage.setItem(storageKey, newTheme);
+      window.dispatchEvent(new Event('adt-theme-change'));
     }
-    setThemeState(newTheme);
   };
 
   return (
