@@ -11,48 +11,36 @@ const SUPPORTED_PROVIDERS = [
   {
     id: 'gemini',
     name: 'Google Gemini',
-    models: ['gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-2.0-flash'],
-    isConfigured: true,
-    desc: 'Native multimodel RAG with 1M token context window',
+    desc: 'Google models using the platform API key',
     icon: '✨',
   },
   {
     id: 'groq',
     name: 'Groq Cloud',
-    models: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant', 'mixtral-8x7b-32768'],
-    isConfigured: true,
     desc: 'Ultra-low latency LPU inference engine',
     icon: '⚡',
   },
   {
     id: 'openai',
     name: 'OpenAI',
-    models: ['gpt-4o', 'gpt-4o-mini', 'o1-preview'],
-    isConfigured: true,
     desc: 'Industry standard generative reasoning models',
     icon: '🧠',
   },
   {
     id: 'anthropic',
     name: 'Anthropic Claude',
-    models: ['claude-3-5-sonnet', 'claude-3-5-haiku'],
-    isConfigured: false,
     desc: 'Advanced technical reasoning & coding intelligence',
     icon: '🎭',
   },
   {
     id: 'ollama',
     name: 'Local Ollama',
-    models: ['qwen2.5-coder:7b', 'deepseek-r1:8b', 'llama3:8b'],
-    isConfigured: true,
     desc: 'Self-hosted airgapped private local models',
     icon: '🦙',
   },
   {
     id: 'cloudflare',
     name: 'Cloudflare Workers AI',
-    models: ['@cf/meta/llama-3-8b-instruct'],
-    isConfigured: false,
     desc: 'Edge-distributed serverless inference',
     icon: '☁️',
   },
@@ -64,21 +52,18 @@ export function AiProviderSettings({
 }: AiProviderSettingsProps) {
   const providerOptions = SUPPORTED_PROVIDERS.map((p) => ({
     value: p.id,
-    label: `${p.name} ${p.isConfigured ? '(Configured)' : '(Not Set)'}`,
+    label: p.name,
   }));
 
   return (
     <Card className="border border-slate-800 bg-[#0b101f] p-6 rounded-2xl shadow-xl space-y-6">
       <CardHeader className="p-0 flex flex-row items-center justify-between">
         <div>
-          <CardTitle className="text-base font-bold text-white">AI Providers & Inference</CardTitle>
+          <CardTitle className="text-base font-bold text-white">Platform providers</CardTitle>
           <CardDescription className="text-xs text-slate-400">
-            Configure LLM backends for multi-turn chat, RAG retrieval, and AST code summaries.
+            These providers use the platform configuration. Availability depends on server settings.
           </CardDescription>
         </div>
-        <Badge variant="ai" size="sm" dot>
-          Phase 13 RAG Engine
-        </Badge>
       </CardHeader>
 
       <div className="space-y-3 pt-2">
@@ -93,7 +78,7 @@ export function AiProviderSettings({
             />
           </div>
           <p className="text-[11px] text-slate-400">
-            New conversation threads will initialize using this provider by default.
+            The workspace key is only used when selected in AI Chat.
           </p>
         </div>
       </div>
@@ -121,22 +106,10 @@ export function AiProviderSettings({
                       Default
                     </Badge>
                   )}
-                  <Badge
-                    variant={p.isConfigured ? 'success' : 'outline'}
-                    size="sm"
-                    className="font-mono text-[9px]"
-                  >
-                    {p.isConfigured ? 'Configured' : 'Not Set'}
-                  </Badge>
                 </div>
               </div>
 
               <p className="text-[11px] text-slate-400 leading-relaxed">{p.desc}</p>
-
-              <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono pt-1 border-t border-slate-800/60">
-                <span>{p.models.length} Available Models</span>
-                <span className="truncate max-w-[140px] text-slate-300">{p.models[0]}</span>
-              </div>
             </div>
           );
         })}

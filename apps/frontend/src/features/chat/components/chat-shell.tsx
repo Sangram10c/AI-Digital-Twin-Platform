@@ -2,7 +2,8 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useWorkspaceKeys } from '@/features/settings/use-workspace-keys';
 import { useAuthStore } from '@/store/auth.store';
 import { chatService } from '@/services/chat.service';
 import { githubService } from '@/services/github.service';
@@ -35,9 +36,24 @@ export function ChatShell({
   const router = useRouter();
   const { user } = useAuthStore();
 
-  const [userSelectedRepo, setUserSelectedRepo] = React.useState<Repository | null>(null);
-  const [customProvider, setCustomProvider] = React.useState<AIProvider | null>(null);
-  const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
+  const { status: keyStatus } = useWorkspaceKeys(workspaceId);
+  const [choice, setChoice] = React.useState<{
+    workspaceId: string;
+    conversationId?: string;
+    provider: AIProvider;
+  } | null>(null);
+  const customProvider =
+    choice?.workspaceId === workspaceId && choice.conversationId === initialConversationId
+      ? choice.provider
+      : null;
+  const history = React.useRef<HTMLDialogElement>(null);
+  const client = useQueryClient();
+  const refreshConversation = async () => {
+    await Promise.all([
+      client.invalidateQueries({ queryKey: ['conversation', initialConversationId] }),
+      client.invalidateQueries({ queryKey: ['conversations', workspaceId] }),
+    ]);
+  };
   const [isNewChatModalOpen, setIsNewChatModalOpen] = React.useState(false);
   const [selectedCitation, setSelectedCitation] = React.useState<Citation | null>(null);
   const [selectedFilePreview, setSelectedFilePreview] = React.useState<{
@@ -65,14 +81,8 @@ export function ChatShell({
     enabled: Boolean(activeConversationId),
   });
 
-  // Derive repository from user choice or initial/conversation repo ID without cascading effects
-  const targetRepoId = initialRepositoryId || conversationData?.repositoryId;
-  const autoSelectedRepo = React.useMemo(() => {
-    if (!targetRepoId || !allRepos?.length) return null;
-    return allRepos.find((r) => r.id === targetRepoId) || null;
-  }, [targetRepoId, allRepos]);
-
-  const selectedRepo = userSelectedRepo ?? autoSelectedRepo;
+  const targetRepoId = conversationData?.repositoryId || initialRepositoryId || undefined;
+  const selectedRepo = allRepos?.find((repo) => repo.id === targetRepoId);
 
   // Query connected GitHub accounts for current workspace to fetch GitHub avatar
   const { data: githubAccounts } = useQuery({
@@ -114,19 +124,19 @@ export function ChatShell({
   const { messages, isStreaming, sendMessage, editMessage, stopGeneration } = useChatStream({
     workspaceId,
     conversationId: activeConversationId,
-    repositoryId: selectedRepo?.id,
+    repositoryId: targetRepoId,
     provider: selectedProvider,
     initialMessages,
     onConversationCreated: (newId) => {
-      const repoParam = selectedRepo ? `?repositoryId=${selectedRepo.id}` : '';
+      const repoParam = targetRepoId ? `?repositoryId=${encodeURIComponent(targetRepoId)}` : '';
       router.replace(`/${workspaceSlug}/chat/${newId}${repoParam}`);
     },
   });
 
   const handleStartNewChat = (repo: Repository | null) => {
-    setUserSelectedRepo(repo);
+    const scope = repo ? '?repositoryId=' + encodeURIComponent(repo.id) : '';
     setIsNewChatModalOpen(false);
-    router.push(`/${workspaceSlug}/chat`);
+    router.push(`/${workspaceSlug}/chat` + scope);
   };
 
   const handleFileClick = (filePath: string) => {
@@ -146,46 +156,88 @@ export function ChatShell({
   };
 
   // Badge & scope: use conversation's repo name → currently selected repo name → null (shows 'All Repositories')
-  const currentRepoName = conversationData?.repositoryName || selectedRepo?.name || null;
+  const currentRepoName =
+    conversationData?.repositoryName || selectedRepo?.fullName || selectedRepo?.name || null;
 
-  // Title: if scoped to a repository, display the repository name; otherwise conversation title → fallback 'AI Digital Twin'
-  const currentTitle = currentRepoName || conversationData?.title || 'AI Digital Twin';
+  const currentTitle = conversationData?.title || 'New chat';
 
   return (
-    <div className="flex h-full w-full overflow-hidden bg-[#030712]">
-      {/* Left Sidebar */}
-      <ConversationSidebar
-        workspaceId={workspaceId}
-        activeConversationId={activeConversationId}
-        onSelectConversation={(id) => router.push(`/${workspaceSlug}/chat/${id}`)}
-        onNewChat={() => setIsNewChatModalOpen(true)}
-        className={
-          isSidebarOpen ? 'fixed inset-y-0 left-0 z-40 flex shadow-2xl md:static' : 'hidden md:flex'
-        }
-      />
-
-      {/* Main Chat Pane */}
-      <main className="flex flex-1 flex-col h-full min-w-0 bg-[#030712] relative overflow-hidden">
-        {/* Chat Header */}
+    <div className="flex h-full w-full overflow-hidden bg-background">
+      <dialog
+        ref={history}
+        aria-label="Chat history"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) history.current?.close();
+        }}
+        className="m-0 h-dvh max-h-none w-80 max-w-[90vw] bg-card text-card-foreground shadow-2xl backdrop:bg-black/45 backdrop:backdrop-blur-sm"
+      >
+        <div className="flex h-full flex-col">
+          <div className="flex items-center justify-between px-4 pt-4">
+            <h2 className="font-semibold">Chat history</h2>
+            <button
+              type="button"
+              aria-label="Close history"
+              className="grid size-8 place-items-center rounded-lg text-xl hover:bg-muted"
+              onClick={() => history.current?.close()}
+            >
+              &times;
+            </button>
+          </div>
+          <ConversationSidebar
+            workspaceId={workspaceId}
+            activeConversationId={activeConversationId}
+            onSelectConversation={(id) => {
+              history.current?.close();
+              router.push('/' + workspaceSlug + '/chat/' + id);
+            }}
+            onNewChat={() => {
+              history.current?.close();
+              setIsNewChatModalOpen(true);
+            }}
+            className="h-auto min-h-0 w-full flex-1 border-0 bg-card sm:w-full"
+          />
+        </div>
+      </dialog>
+      <main className="relative flex h-full min-w-0 flex-1 flex-col overflow-hidden bg-background">
         <ChatHeader
+          key={activeConversationId}
+          onNewChat={() => setIsNewChatModalOpen(true)}
           title={currentTitle}
-          repositoryName={currentRepoName}
+          repositoryName={
+            currentRepoName ||
+            (targetRepoId
+              ? 'Repository details unavailable'
+              : activeConversationId && !conversationData
+                ? 'Loading repository...'
+                : null)
+          }
+          repositoryHref={
+            targetRepoId && currentRepoName
+              ? '/' + workspaceSlug + '/repositories/' + targetRepoId
+              : undefined
+          }
           isPinned={conversationData?.isPinned}
-          onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
+          onToggleSidebar={() => history.current?.showModal()}
           onRename={async (newTitle) => {
             if (activeConversationId) {
               await chatService.updateTitle(activeConversationId, newTitle);
+              await refreshConversation();
             }
           }}
-          onTogglePin={async () => {
-            if (activeConversationId) {
-              if (conversationData?.isPinned) {
-                await chatService.unpinConversation(activeConversationId);
-              } else {
-                await chatService.pinConversation(activeConversationId);
-              }
-            }
-          }}
+          onTogglePin={
+            activeConversationId
+              ? async () => {
+                  if (activeConversationId) {
+                    if (conversationData?.isPinned) {
+                      await chatService.unpinConversation(activeConversationId);
+                    } else {
+                      await chatService.pinConversation(activeConversationId);
+                    }
+                    await refreshConversation();
+                  }
+                }
+              : undefined
+          }
         />
 
         {/* Message Stream List */}
@@ -207,7 +259,10 @@ export function ChatShell({
           onStop={stopGeneration}
           isStreaming={isStreaming}
           selectedProvider={selectedProvider}
-          onSelectProvider={setCustomProvider}
+          workspaceProviders={keyStatus.data?.providers?.filter((p) => p.connected) ?? []}
+          onSelectProvider={(provider) =>
+            setChoice({ workspaceId, conversationId: initialConversationId, provider })
+          }
         />
       </main>
 

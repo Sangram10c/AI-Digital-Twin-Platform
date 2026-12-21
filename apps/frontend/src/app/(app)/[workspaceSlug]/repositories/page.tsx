@@ -154,10 +154,10 @@ export default function RepositoriesPage() {
   return (
     <div className="space-y-6 pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-800 pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold text-white sm:text-2xl">Connected Repositories</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-xl font-bold text-white sm:text-2xl">Repositories</h1>
             {isGithubConnected && (
               <Badge variant="success" size="sm" dot>
                 GitHub Connected
@@ -165,12 +165,11 @@ export default function RepositoriesPage() {
             )}
           </div>
           <p className="mt-1 text-xs text-slate-400">
-            Import GitHub repositories, synchronize branch changes, and ground AI responses with
-            code-aware AST index.
+            Import repositories and keep your code up to date.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Link href="/settings/integrations/github">
             <Button variant="outline" size="sm">
               Integration Settings

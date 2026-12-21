@@ -28,6 +28,9 @@ export const CHAT_DEFAULTS = {
 /** Per-provider approximate context window token limits. */
 export const PROVIDER_CONTEXT_LIMITS: Record<SupportedAiProvider, number> = {
   groq: 8192,
+  xai: 32768,
+  deepseek: 32768,
+  mistral: 32768,
   openrouter: 8192,
   huggingface: 4096,
   cloudflare: 4096,

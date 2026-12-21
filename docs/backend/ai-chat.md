@@ -4,6 +4,25 @@
 
 ---
 
+## Workspace AI keys
+
+Owners can connect one key per provider in **Settings > AI Providers**. The list includes Gemini, OpenAI, Claude, Groq, OpenRouter, Hugging Face, Cloudflare Workers AI, Ollama Cloud, xAI, DeepSeek and Mistral. Cloudflare also requires an account ID. Use the provider's own key and a chat model that supports JSON responses. Each connected provider appears in AI Chat. Platform credentials remain separate.
+
+### Deployment
+
+1. Generate a unique random `AI_CREDENTIAL_ENCRYPTION_KEY` in the backend secret manager. Use at least 32 random bytes encoded as hex or base64. Keep it stable and private across backend instances. Losing or replacing it requires owners to reconnect their keys. Never expose it to the frontend.
+2. From the repository root, run `npm --prefix apps/backend run db:generate` before building. Apply the Prisma migrations using `npm --prefix apps/backend run db:migrate:deploy` on a database already managed by Prisma Migrate. For a deployment initialized with `db push`, check the migration history and baseline first. Apply both credential migrations in order. The second migration preserves existing Gemini keys.
+3. Deploy the backend and frontend over HTTPS. Keep request bodies and provider authentication headers out of proxy logs and monitoring tools.
+
+### Connect and verify
+
+1. Choose a project in [Google AI Studio](https://aistudio.google.com/projects). Check its [API billing and quota](https://aistudio.google.com/docs/billing) before sharing access. Create a dedicated [API key](https://aistudio.google.com/apikey) for this workspace.
+2. As owner, paste the key and click **Verify & connect**. A small generation request tests model access before saving. The test can consume quota. A saved key does not establish a paid tier.
+3. In AI Chat, choose **Gemini (workspace)** and send a short prompt. All members can charge requests to this Google project. Chat sends the prompt, history and relevant retrieved context to Google. The application does not impose a monetary spending cap.
+4. To rotate, verify a replacement key before revoking the old key at Google. **Disconnect** removes the saved copy. Revoke it at Google separately. Transferring or deleting the workspace also removes its credential.
+
+GET /api/v1/workspaces/:workspaceId/ai-keys returns member-visible connection status and usage. Owners can PUT a JSON apiKey with optional model and account to the same path followed by /:provider or DELETE that connection. Workspace requests use the workspace- prefix and never retry with platform credentials. Token counters include successful chats with reported usage since the migration or most recent key replacement. Verification, external usage and unreported usage are excluded. Disconnect removes the counter.
+
 ## 1. Architecture Overview
 
 The Chat module (`apps/backend/src/modules/chat`) serves as the conversational orchestration layer:

@@ -2,7 +2,9 @@ import {
   BadRequestException,
   Injectable,
   InternalServerErrorException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
+import { complete, type Provider } from './workspace-providers';
 import { ConfigService } from '@nestjs/config';
 import {
   AiProviderRequest,
@@ -318,42 +320,121 @@ export class AiProvidersService {
     };
   }
 
+  generateWorkspace(
+    provider: Provider,
+    request: AiProviderRequest,
+    resolve: () => Promise<{ key: string; model: string; account?: string }>,
+    verify = false,
+  ) {
+    if (provider === 'gemini')
+      return this.generateWorkspaceGemini(
+        request,
+        async () => (await resolve()).key,
+        verify,
+      );
+    return this.rateLimiter.schedule(async () => {
+      const { key, model, account } = await resolve();
+      return complete(provider, model, key, account, request, verify);
+    });
+  }
+
+  // Resolve the key only once the request reaches the front of the queue.
+  // A disconnect or membership removal while waiting must take effect.
+  generateWorkspaceGemini(
+    request: AiProviderRequest,
+    resolveKey: () => Promise<string>,
+    verify = false,
+  ): Promise<AiProviderResult> {
+    return this.rateLimiter.schedule(async () =>
+      this.generateGemini(request, Date.now(), {
+        key: await resolveKey(),
+        verify,
+      }),
+    );
+  }
+
+  readonly workspaceGeminiModel = 'gemini-3.1-flash-lite';
+
   private async generateGemini(
     request: AiProviderRequest,
     started: number,
+    workspace?: { key: string; verify: boolean },
   ): Promise<AiProviderResult> {
-    const apiKey = this.configService.get<string>('ai.gemini.apiKey');
-    const model =
-      this.configService.get<string>('ai.gemini.model') ?? 'gemini-2.0-flash';
+    const apiKey = workspace
+      ? workspace.key
+      : this.configService.get<string>('ai.gemini.apiKey');
+    const model = workspace
+      ? this.workspaceGeminiModel
+      : (this.configService.get<string>('ai.gemini.model') ??
+        'gemini-2.0-flash');
     if (!apiKey) {
       throw new InternalServerErrorException(
         'GOOGLE_AI_API_KEY is not configured',
       );
     }
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: request.systemPrompt }] },
-        contents: [{ parts: [{ text: request.userPrompt }] }],
-        generationConfig: {
-          temperature: request.temperature ?? 0.1,
-          responseMimeType: 'application/json',
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
         },
-      }),
-    });
-    const data = (await response.json()) as Record<string, unknown>;
-    const text = parseGeminiResponse(data);
-    this.ensureProviderSuccess(response.ok, text || JSON.stringify(data));
-    return {
-      provider: 'gemini',
-      model,
-      rawText: text,
-      output: parseProviderJsonContent(text),
-      latencyMs: Date.now() - started,
-    };
+        redirect: 'error',
+        signal: AbortSignal.timeout(workspace?.verify ? 12000 : 60000),
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: request.systemPrompt }] },
+          contents: [{ parts: [{ text: request.userPrompt }] }],
+          generationConfig: {
+            temperature: request.temperature ?? 0.1,
+            responseMimeType: 'application/json',
+            ...(workspace?.verify && { maxOutputTokens: 64 }),
+          },
+        }),
+      });
+      if (!response.ok) {
+        if (
+          response.status === 400 ||
+          response.status === 403 ||
+          response.status === 401
+        ) {
+          throw new BadRequestException(
+            'Gemini rejected the request. Check the API key and model access.',
+          );
+        }
+        if (response.status === 429) {
+          throw new ServiceUnavailableException(
+            'Gemini quota or rate limit reached.',
+          );
+        }
+        throw new ServiceUnavailableException(
+          'Gemini is unavailable. Try again later.',
+        );
+      }
+      const data = (await response.json()) as Record<string, unknown>;
+      const text = parseGeminiResponse(data);
+      if (!text.trim() || text.includes(apiKey))
+        throw new Error('Invalid Gemini response');
+      return {
+        provider: 'gemini',
+        tokens: (data.usageMetadata as { totalTokenCount?: number } | undefined)
+          ?.totalTokenCount,
+        model,
+        rawText: text,
+        output: parseProviderJsonContent(text),
+        latencyMs: Date.now() - started,
+      };
+    } catch (error) {
+      if (
+        error instanceof BadRequestException ||
+        error instanceof ServiceUnavailableException
+      )
+        throw error;
+      throw new ServiceUnavailableException(
+        'Gemini did not return a usable response. Try again later.',
+      );
+    }
   }
 
   private async generateOpenRouter(

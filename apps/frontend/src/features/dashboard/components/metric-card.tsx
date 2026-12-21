@@ -46,7 +46,9 @@ export function MetricCard({
       </div>
 
       <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2">
-        <div className="text-2xl font-extrabold text-white tracking-tight font-mono">{value}</div>
+        <div className="text-2xl font-semibold text-foreground tracking-tight tabular-nums">
+          {value}
+        </div>
         {badge && (
           <Badge variant={badgeVariant} size="sm" className="font-mono text-[10px]">
             {badge}

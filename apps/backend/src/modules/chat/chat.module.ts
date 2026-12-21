@@ -13,6 +13,8 @@ import { SearchModule } from '../search/search.module';
 import { AiKnowledgeModule } from '../ai-knowledge/ai-knowledge.module';
 import { GithubModule } from '../github/github.module';
 
+import { WorkspaceAiKeysController } from './controllers/workspace-ai-keys.controller';
+import { WorkspaceAiKeysService } from './services/workspace-ai-keys.service';
 import { ChatController } from './controllers/chat.controller';
 import { ConversationService } from './services/conversation.service';
 import { TokenBudgetService } from './services/token-budget.service';
@@ -31,8 +33,9 @@ import { ChatStreamService } from './services/chat-stream.service';
     // GithubModule provides GithubWorkspaceGuard used in ChatController.
     GithubModule,
   ],
-  controllers: [ChatController],
+  controllers: [ChatController, WorkspaceAiKeysController],
   providers: [
+    WorkspaceAiKeysService,
     ConversationService,
     TokenBudgetService,
     PromptBuilderService,

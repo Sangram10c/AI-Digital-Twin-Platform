@@ -170,7 +170,9 @@ export function useChatStream({
                         error: err.message,
                         content:
                           msg.content ||
-                          'I encountered an issue generating an answer. Please verify provider connectivity and try again.',
+                          (activeProvider.startsWith('workspace-')
+                            ? 'Workspace provider could not respond. Check the saved key and quota, or select another provider.'
+                            : 'I encountered an issue generating an answer. Please verify provider connectivity and try again.'),
                       }
                     : msg,
                 ),

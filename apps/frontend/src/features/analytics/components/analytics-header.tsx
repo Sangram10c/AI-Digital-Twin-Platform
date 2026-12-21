@@ -34,13 +34,13 @@ export function AnalyticsHeader({
   ];
 
   return (
-    <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-800/80">
+    <div className="flex flex-wrap items-center justify-between gap-4">
       <div className="space-y-1">
         <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-          Workspace Analytics & Insights
+          Analytics & insights
         </h1>
         <p className="text-xs text-slate-400">
-          Telemetry for repository ingestion, vector embeddings, AI inference, and background jobs.
+          Track repository activity, AI usage and background jobs.
         </p>
       </div>
 

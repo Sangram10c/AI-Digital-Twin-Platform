@@ -15,7 +15,7 @@ export interface ChatRequest {
   query: string;
   conversationId?: string;
   repositoryIds?: string[];
-  provider?: SupportedAiProvider;
+  provider?: SupportedAiProvider | `workspace-${SupportedAiProvider}`;
   stream?: boolean;
   topK?: number;
   temperature?: number;

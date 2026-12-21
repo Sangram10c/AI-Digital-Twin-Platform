@@ -71,7 +71,7 @@ export default function WorkspaceIntegrationsPage() {
     <div className="space-y-6 max-w-4xl pb-16">
       <PageHeader
         title="Workspace Integrations"
-        description="Connect third-party Git providers, webhooks, and AI platforms to power codebase indexing."
+        description="Connect services and manage repository sync."
         badge={
           <Badge variant="outline" className="font-mono text-[10px]">
             {accounts.length} Connected

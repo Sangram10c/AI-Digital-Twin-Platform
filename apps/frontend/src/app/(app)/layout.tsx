@@ -1,7 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { useRouter, usePathname } from 'next/navigation';
+import { useWorkspaceStore } from '@/store/workspace.store';
+import { useRouter, usePathname, useParams } from 'next/navigation';
 import { AppSidebar, AppHeader } from '@/components/layout';
 import { useAuthStore } from '@/store/auth.store';
 import { LoadingSpinner } from '@/components/shared/loading-spinner';
@@ -12,6 +13,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const { isAuthenticated, isLoading } = useAuthStore();
+
+  const { workspaceSlug } = useParams<{ workspaceSlug?: string }>();
+  const { workspaces, setCurrentWorkspace } = useWorkspaceStore();
+  React.useEffect(() => {
+    if (!workspaceSlug) return;
+    const match = workspaces.find((ws) => ws.slug === workspaceSlug);
+    if (match) setCurrentWorkspace(match);
+  }, [workspaceSlug, workspaces, setCurrentWorkspace]);
 
   const isChat = Boolean(pathname?.includes('/chat'));
 

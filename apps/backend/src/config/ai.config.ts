@@ -10,6 +10,7 @@ import { registerAs } from '@nestjs/config';
  * OpenAI / Anthropic are paid and skipped unless AI_BILLING_MODE=mixed|paid.
  */
 export default registerAs('ai', () => ({
+  credentialEncryptionKey: process.env.AI_CREDENTIAL_ENCRYPTION_KEY,
   defaultProvider: process.env.AI_DEFAULT_PROVIDER || 'groq',
   /** free_only | mixed | paid */
   billingMode: (process.env.AI_BILLING_MODE || 'free_only').toLowerCase(),

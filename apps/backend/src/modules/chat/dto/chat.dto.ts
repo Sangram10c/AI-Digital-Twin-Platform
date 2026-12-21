@@ -7,6 +7,7 @@ import {
   IsArray,
   IsBoolean,
   IsInt,
+  IsIn,
   IsOptional,
   IsString,
   IsUUID,
@@ -17,6 +18,28 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { CHAT_DEFAULTS } from '../constants/chat.constants';
+
+const CHAT_PROVIDERS = [
+  'groq',
+  'openrouter',
+  'huggingface',
+  'cloudflare',
+  'gemini',
+  'workspace-gemini',
+  'workspace-openai',
+  'workspace-anthropic',
+  'workspace-groq',
+  'workspace-huggingface',
+  'workspace-cloudflare',
+  'workspace-ollama',
+  'workspace-xai',
+  'workspace-deepseek',
+  'workspace-mistral',
+  'workspace-openrouter',
+  'openai',
+  'anthropic',
+  'ollama',
+] as const;
 
 export class ChatRequestDto {
   @ApiProperty({
@@ -60,20 +83,11 @@ export class ChatRequestDto {
     description:
       'AI provider override. Defaults to the workspace configured provider.',
     example: 'groq',
-    enum: [
-      'groq',
-      'openrouter',
-      'huggingface',
-      'cloudflare',
-      'gemini',
-      'openai',
-      'anthropic',
-      'ollama',
-    ],
+    enum: CHAT_PROVIDERS,
   })
   @IsOptional()
-  @IsString()
-  provider?: string;
+  @IsIn(CHAT_PROVIDERS)
+  provider?: (typeof CHAT_PROVIDERS)[number];
 
   @ApiPropertyOptional({
     description: 'Number of knowledge chunks to retrieve. Defaults to 10.',
@@ -147,20 +161,11 @@ export class ChatQueryStreamDto {
   @ApiPropertyOptional({
     description: 'AI provider override.',
     example: 'groq',
-    enum: [
-      'groq',
-      'openrouter',
-      'huggingface',
-      'cloudflare',
-      'gemini',
-      'openai',
-      'anthropic',
-      'ollama',
-    ],
+    enum: CHAT_PROVIDERS,
   })
   @IsOptional()
-  @IsString()
-  provider?: string;
+  @IsIn(CHAT_PROVIDERS)
+  provider?: (typeof CHAT_PROVIDERS)[number];
 
   @ApiPropertyOptional({
     description: 'Number of knowledge chunks to retrieve. Defaults to 10.',

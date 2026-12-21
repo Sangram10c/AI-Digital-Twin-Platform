@@ -25,7 +25,12 @@ export const useWorkspaceStore = create<WorkspaceState>()(
         isLoading: false,
 
         setCurrentWorkspace: (workspace) => set({ currentWorkspace: workspace }),
-        setWorkspaces: (workspaces) => set({ workspaces }),
+        // Refresh persisted membership data even when the selected workspace ID hasn't changed.
+        setWorkspaces: (workspaces) =>
+          set(({ currentWorkspace }) => ({
+            workspaces,
+            currentWorkspace: workspaces.find((ws) => ws.id === currentWorkspace?.id) ?? null,
+          })),
         setLoading: (loading) => set({ isLoading: loading }),
 
         resolveActiveWorkspace: (slug?: string) => {

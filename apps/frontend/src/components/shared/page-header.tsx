@@ -13,15 +13,11 @@ export interface PageHeaderProps extends React.HTMLAttributes<HTMLDivElement> {
 export const PageHeader = React.forwardRef<HTMLDivElement, PageHeaderProps>(
   ({ className, title, description, badge, icon, breadcrumbs, actions, ...props }, ref) => {
     return (
-      <div
-        ref={ref}
-        className={cn('flex flex-col gap-4 border-b border-border/80 pb-5', className)}
-        {...props}
-      >
+      <div ref={ref} className={cn('flex flex-col gap-4', className)} {...props}>
         {breadcrumbs && <div className="text-xs">{breadcrumbs}</div>}
 
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-start gap-3 min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-1 basis-72 items-start gap-3 min-w-0">
             {icon && (
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20">
                 {icon}
@@ -35,7 +31,7 @@ export const PageHeader = React.forwardRef<HTMLDivElement, PageHeaderProps>(
                 {badge}
               </div>
               {description && (
-                <p className="text-xs text-muted-foreground leading-relaxed max-w-3xl">
+                <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
                   {description}
                 </p>
               )}

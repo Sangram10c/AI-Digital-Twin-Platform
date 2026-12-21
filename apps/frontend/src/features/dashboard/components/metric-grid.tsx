@@ -17,13 +17,10 @@ export function MetricGrid({ overview, repoCount, totalConversations, slug }: Me
 
   return (
     <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-      {/* 1. Connected Repositories */}
+      {/* 1. Repositories */}
       <MetricCard
         title="Connected Repositories"
         value={repoCount.toString()}
-        subtitle={repoCount > 0 ? `${repoCount} active indexed` : 'No repositories linked'}
-        badge={repoCount > 0 ? 'Active' : 'Empty'}
-        badgeVariant={repoCount > 0 ? 'ai' : 'outline'}
         href={`/${slug}/repositories`}
         icon={
           <svg
@@ -39,13 +36,10 @@ export function MetricGrid({ overview, repoCount, totalConversations, slug }: Me
         }
       />
 
-      {/* 2. Knowledge Chunks */}
+      {/* 2. Indexed chunks */}
       <MetricCard
         title="Knowledge Chunks"
         value={chunkCount.toLocaleString()}
-        subtitle={chunkCount > 0 ? 'pgvector embedded' : '0 vectors stored'}
-        badge={chunkCount > 0 ? 'pgvector' : 'Pending'}
-        badgeVariant={chunkCount > 0 ? 'success' : 'outline'}
         href={`/${slug}/knowledge`}
         icon={
           <svg
@@ -66,9 +60,6 @@ export function MetricGrid({ overview, repoCount, totalConversations, slug }: Me
       <MetricCard
         title="AI Conversations"
         value={chatCount.toString()}
-        subtitle={chatCount > 0 ? '10-Step RAG grounded' : 'No chats yet'}
-        badge={chatCount > 0 ? 'RAG' : 'Idle'}
-        badgeVariant={chatCount > 0 ? 'ai' : 'outline'}
         href={`/${slug}/chat`}
         icon={
           <svg
@@ -87,9 +78,6 @@ export function MetricGrid({ overview, repoCount, totalConversations, slug }: Me
       <MetricCard
         title="Search Queries"
         value={searchCount.toString()}
-        subtitle={searchCount > 0 ? 'Hybrid BM25 + Vector' : '0 searches executed'}
-        badge={searchCount > 0 ? 'Hybrid' : 'Idle'}
-        badgeVariant={searchCount > 0 ? 'secondary' : 'outline'}
         href={`/${slug}/search`}
         icon={
           <svg

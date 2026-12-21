@@ -81,11 +81,11 @@ export function ChatMessage({
 
   if (isUser) {
     return (
-      <div className="group flex w-full justify-end py-2.5 transition-colors">
-        <div className="flex flex-col items-end max-w-[85%] sm:max-w-[70%] lg:max-w-[60%]">
+      <div className="group flex w-full justify-end transition-colors">
+        <div className="flex flex-col items-end min-w-0 max-w-[90%] sm:max-w-[78%]">
           {/* User Prompt Bubble */}
           {!isEditing ? (
-            <div className="w-fit rounded-3xl px-5 py-3 sm:px-6 sm:py-3.5 text-white bg-[var(--chat-user)] shadow-sm font-sans text-sm sm:text-[14.5px] leading-relaxed break-words">
+            <div className="max-w-full w-fit rounded-2xl rounded-br-md [overflow-wrap:anywhere] px-5 py-3 sm:px-6 sm:py-3.5 text-white bg-[var(--chat-user)] shadow-sm font-sans text-sm sm:text-[14.5px] leading-relaxed break-words">
               <div className="whitespace-pre-wrap">{message.content}</div>
             </div>
           ) : (
@@ -134,7 +134,7 @@ export function ChatMessage({
 
           {/* Action icon buttons underneath user prompt, aligned to the right */}
           {!isEditing && (
-            <div className="flex items-center justify-end gap-3 mt-1.5 px-2 text-slate-300">
+            <div className="flex items-center justify-end gap-2 mt-1 px-1 text-muted-foreground transition-opacity [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
               {/* Copy prompt button */}
               <button
                 type="button"
@@ -240,7 +240,7 @@ export function ChatMessage({
 
   // Assistant Message Layout (Bot on Left Corner)
   return (
-    <div className="group flex w-full gap-3 sm:gap-4 py-3 justify-start transition-colors">
+    <div className="group flex w-full gap-3 sm:gap-4 justify-start transition-colors">
       {/* Bot Avatar on Left Corner */}
       <div className="relative mt-1 flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl overflow-hidden border border-blue-500/40 bg-gradient-to-br from-blue-950/80 to-slate-950 shadow-md shadow-blue-500/10 ring-1 ring-blue-500/20">
         <Image
@@ -253,7 +253,8 @@ export function ChatMessage({
       </div>
 
       {/* Assistant Message Bubble Container */}
-      <div className="relative min-w-0 flex-1 max-w-[72ch] rounded-2xl p-5 sm:p-6 text-sm sm:text-[14.5px] bg-card border border-slate-800/80 shadow-sm transition-colors">
+      <div className="relative min-w-0 flex-1 text-sm sm:text-[15px] leading-7 [overflow-wrap:anywhere]">
+        <div className="mb-2 text-sm font-semibold text-foreground">AI Digital Twin</div>
         {message.content ? (
           <MarkdownRenderer
             content={message.content}
@@ -267,7 +268,7 @@ export function ChatMessage({
         ) : message.isStreaming ? (
           <div className="flex items-center gap-2.5 text-slate-300 py-1 font-mono text-xs">
             <span className="h-2 w-2 rounded-full bg-blue-500 animate-ping" />
-            <span>Generating grounded answer with repository citations...</span>
+            <span>Thinking...</span>
           </div>
         ) : null}
 

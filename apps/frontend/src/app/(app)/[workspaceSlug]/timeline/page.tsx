@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/shared/page-header';
 import * as React from 'react';
 import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
@@ -125,15 +126,10 @@ export default function TimelinePage() {
   return (
     <div className="space-y-6 max-w-5xl pb-16">
       {/* 1. Header */}
-      <div className="space-y-1 pb-4 border-b border-slate-800/80">
-        <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-          Engineering Activity Timeline
-        </h1>
-        <p className="text-xs text-slate-400">
-          Chronological audit trail of repository synchronizations, commits, pull requests, and AI
-          RAG sessions.
-        </p>
-      </div>
+      <PageHeader
+        title="Timeline"
+        description="Follow commits, pull requests, syncs and AI conversations."
+      />
 
       {/* 2. Filter Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">

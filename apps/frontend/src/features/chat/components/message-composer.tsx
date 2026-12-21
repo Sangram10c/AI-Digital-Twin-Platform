@@ -11,6 +11,7 @@ interface MessageComposerProps {
   isStreaming: boolean;
   selectedProvider: AIProvider;
   onSelectProvider: (provider: AIProvider) => void;
+  workspaceProviders?: { id: string; name: string }[];
   disabled?: boolean;
 }
 
@@ -20,17 +21,22 @@ export function MessageComposer({
   isStreaming,
   selectedProvider,
   onSelectProvider,
+  workspaceProviders = [],
   disabled = false,
 }: MessageComposerProps) {
   const [input, setInput] = React.useState('');
   const textareaRef = React.useRef<HTMLTextAreaElement>(null);
 
+  const missingKey =
+    selectedProvider.startsWith('workspace-') &&
+    !workspaceProviders.some((p) => 'workspace-' + p.id === selectedProvider);
   const handleSubmit = (e?: React.FormEvent) => {
     e?.preventDefault();
-    if (!input.trim() || isStreaming || disabled) return;
+    if (!input.trim() || isStreaming || disabled || missingKey) return;
 
     onSend(input.trim(), selectedProvider);
     setInput('');
+    if (textareaRef.current) textareaRef.current.style.height = 'auto';
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -41,26 +47,40 @@ export function MessageComposer({
   };
 
   return (
-    <div className="shrink-0 w-full px-4 sm:px-8 py-3 bg-[#080d1a]/95 border-t border-slate-800/80 backdrop-blur-md z-20">
+    <div className="shrink-0 w-full mx-auto max-w-[52rem] px-4 sm:px-8 pt-2 pb-4 sm:pb-6 z-20">
+      {selectedProvider.startsWith('workspace-') && (
+        <p role="status" className="mb-2 text-xs text-muted-foreground">
+          {missingKey
+            ? 'Workspace key unavailable. Choose another provider to send.'
+            : 'Using the workspace API key. API charges may apply.'}
+        </p>
+      )}
       <form onSubmit={handleSubmit} className="relative w-full">
         {/* Integrated Chat Input Container */}
-        <div className="relative flex flex-col rounded-2xl border border-slate-800 bg-[#0b101f] shadow-xl ring-1 ring-white/5 focus-within:border-blue-500/60 focus-within:ring-1 focus-within:ring-blue-500/30 transition-all p-2.5">
+        <div className="relative flex flex-col rounded-2xl border border-border bg-card shadow-lg shadow-black/5 focus-within:border-blue-500/60 focus-within:ring-1 focus-within:ring-blue-500/30 transition-all p-2.5">
           {/* Textarea Input */}
           <textarea
+            aria-label="Chat message"
             ref={textareaRef}
+            onInput={(event) => {
+              const field = event.currentTarget;
+              field.style.height = 'auto';
+              field.style.height = field.scrollHeight + 'px';
+            }}
             rows={1}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Ask about your project, architecture, commits, or code..."
+            placeholder="Ask about your codebase..."
             disabled={disabled}
             className="w-full resize-none bg-transparent px-2.5 pt-1.5 pb-2 text-xs sm:text-sm text-white placeholder:text-slate-400 focus:outline-none focus-visible:outline-none max-h-36 min-h-[44px]"
           />
 
           {/* Bottom Action Bar Inside Input Container */}
-          <div className="flex items-center justify-between pt-1 border-t border-slate-800/40 mt-1">
+          <div className="flex items-center justify-between pt-1 mt-1">
             {/* Drop-up Model Selector on Left */}
             <ModelSelector
+              workspaceProviders={workspaceProviders}
               selectedProvider={selectedProvider}
               onSelectProvider={onSelectProvider}
               disabled={isStreaming || disabled}
@@ -82,10 +102,11 @@ export function MessageComposer({
               ) : (
                 <Button
                   type="submit"
+                  aria-label="Send message"
                   variant="ai"
                   size="sm"
-                  disabled={!input.trim() || disabled}
-                  className="h-7 w-7 p-0 rounded-lg flex items-center justify-center text-xs shadow-md shadow-blue-500/20"
+                  disabled={!input.trim() || disabled || missingKey}
+                  className="h-9 w-9 p-0 rounded-xl flex items-center justify-center text-xs shadow-md shadow-blue-500/20"
                 >
                   <svg
                     className="h-3.5 w-3.5"

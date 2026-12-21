@@ -289,6 +289,7 @@ model Workspace {
 
   owner    User               @relation("WorkspaceOwner", fields: [ownerId], references: [id], onDelete: Restrict)
   settings WorkspaceSettings?
+  aiCredentials WorkspaceAiCredential[]
   members  WorkspaceMember[]
 
   connectedAccounts ConnectedAccount[]
@@ -322,6 +323,23 @@ model Workspace {
   @@index([status], map: "idx_workspaces_status")
   @@index([deletedAt], map: "idx_workspaces_deleted_at")
   @@map("workspaces")
+}
+
+/// Never include credential material in workspace settings or public responses.
+model WorkspaceAiCredential {
+  workspaceId  String    @map("workspace_id") @db.Uuid
+  ownerId      String    @map("owner_id") @db.Uuid
+  encryptedKey String    @map("encrypted_key") @db.Text
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  provider String @default("gemini")
+  model String @default("gemini-3.1-flash-lite")
+  suffix String?
+  tokens BigInt @default(0)
+  unmetered Int @default(0)
+  @@id([workspaceId, provider])
+  @@map("workspace_ai_credentials")
 }
 
 /// Per-workspace configuration — AI defaults, feature toggles, and extensible preferences.

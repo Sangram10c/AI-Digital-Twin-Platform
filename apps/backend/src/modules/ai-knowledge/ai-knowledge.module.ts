@@ -77,6 +77,7 @@ const queueNames = [
     HybridEmbeddingsStubProcessor,
   ],
   exports: [
+    AiProvidersService,
     AiKnowledgeOrchestrationService,
     AiKnowledgeQueryService,
     AiKnowledgeQueueService,

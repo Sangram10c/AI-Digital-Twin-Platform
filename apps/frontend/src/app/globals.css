@@ -640,9 +640,89 @@ main .grid > * {
 
 /* Workspace routes share the header gutter; each form keeps its readable width. */
 .workspace-page > :first-child {
-  margin-inline: 0;
+  margin-inline: auto;
   width: 100%;
   min-width: 0;
+}
+.workspace-page {
+  container-type: inline-size;
+  --workspace-gap: clamp(1.25rem, 2.5vw, 2rem);
+}
+.workspace-page > .space-y-6 > :not(:last-child) {
+  margin-block-end: var(--workspace-gap);
+}
+.workspace-page > div > :first-child:has(h1) {
+  padding-block: 0.25rem 0.5rem;
+  border-bottom: 0;
+}
+.workspace-page > div > :first-child h1 {
+  color: var(--color-foreground);
+  font-size: clamp(1.45rem, 2.5cqi, 1.875rem);
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+.workspace-page > div > :first-child:has(h1) p {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--color-muted-foreground);
+}
+.workspace-page .surface {
+  background-color: var(--color-card);
+  border-color: var(--color-border);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.04);
+}
+.workspace-page .surface:where(.cursor-pointer, a):hover {
+  border-color: var(--color-primary);
+  box-shadow: 0 6px 22px rgb(64 95 220 / 0.09);
+}
+.workspace-page :is(h2, h3) {
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.workspace-page :is(input:not([type='checkbox'], [type='radio'], [type='range']), select) {
+  min-height: 2.5rem;
+  border-radius: 0.65rem;
+  border-color: var(--color-border);
+}
+.workspace-page :is(th, td) {
+  padding-block: 0.875rem;
+}
+.workspace-page :is(a, button, input, select):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.workspace-page .grid > * {
+  min-width: 0;
+}
+.workspace-page [role='tablist'] {
+  border: 1px solid var(--color-border);
+  background: var(--color-muted);
+  border-radius: 0.9rem;
+  padding: 0.3rem;
+}
+.workspace-page [role='tab'] {
+  border-radius: 0.65rem;
+  font-size: 0.85rem;
+  min-height: 2.25rem;
+}
+.workspace-page [role='tab'][aria-selected='true'] {
+  background: var(--color-card);
+  color: var(--color-primary);
+  box-shadow: 0 1px 5px rgb(0 0 0 / 0.12);
+}
+@container (max-width: 46rem) {
+  .workspace-page .surface:is(.p-5, .p-6) {
+    padding: 1rem;
+  }
+  .workspace-page > div > :first-child:has(h1) {
+    align-items: flex-start;
+  }
+  .workspace-page > div > :first-child:has(h1) > div {
+    max-width: 100%;
+  }
+  .workspace-page table {
+    min-width: 34rem;
+  }
 }
 .workspace-shell > div > header {
   padding-inline: 1rem;

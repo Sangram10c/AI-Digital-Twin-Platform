@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/shared/page-header';
 import * as React from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
@@ -129,15 +130,10 @@ export default function SearchPage() {
   return (
     <div className="space-y-6 max-w-7xl pb-16">
       {/* Header */}
-      <div className="space-y-1 pb-4 border-b border-slate-800/80">
-        <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-          Hybrid Code & Document Search
-        </h1>
-        <p className="text-xs text-slate-400">
-          Combines dense vector embeddings (pgvector) with PostgreSQL full-text search and RRF
-          reciprocal rank fusion.
-        </p>
-      </div>
+      <PageHeader
+        title="Hybrid search"
+        description="Find code and documents by keyword or meaning."
+      />
 
       {/* Search Input Bar */}
       <SearchInput
@@ -203,7 +199,7 @@ export default function SearchPage() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
           {/* Left Column: Result Cards */}
           <div className="space-y-3 max-h-[660px] overflow-y-auto pr-1">
             {results.map((hit) => (

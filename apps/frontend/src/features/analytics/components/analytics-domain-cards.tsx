@@ -29,7 +29,7 @@ export function AnalyticsDomainCards({
   jobs,
 }: AnalyticsDomainCardsProps) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
       {/* 1. Repository Git Ingestion */}
       <Card className="border border-slate-800 bg-[#0b101f] p-5 rounded-2xl shadow-xl space-y-4">
         <CardHeader className="p-0 flex flex-row items-center justify-between">

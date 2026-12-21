@@ -19,11 +19,11 @@ export function RepositoryHeader({
   isSyncing,
   onTriggerSync,
 }: RepositoryHeaderProps) {
-  const repoName = repository.fullName || `${repository.owner || 'org'}/${repository.name}`;
+  const repoName = repository.fullName || repository.name;
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-slate-800/80">
-      <div className="space-y-1.5">
+    <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="min-w-0 flex-1 basis-72 space-y-1.5">
         <div className="flex items-center gap-2.5 flex-wrap">
           <Link
             href={`/${slug}/repositories`}
@@ -46,8 +46,7 @@ export function RepositoryHeader({
         </div>
 
         <p className="text-xs text-slate-400 max-w-2xl leading-relaxed">
-          {repository.description ||
-            'Full AST intelligence, vector embedding pipeline, and conversational twin.'}
+          {repository.description || 'Review repository activity, sync status and indexed code.'}
         </p>
       </div>
 

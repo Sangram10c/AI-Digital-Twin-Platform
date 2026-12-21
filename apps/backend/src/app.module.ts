@@ -67,7 +67,12 @@ import { AdminModule } from './modules/admin/admin.module';
                 ? { target: 'pino-pretty', options: { colorize: true } }
                 : undefined,
             autoLogging: true,
-            redact: ['req.headers.authorization', 'req.headers.cookie'],
+            redact: [
+              'req.headers.authorization',
+              'req.headers.cookie',
+              'req.body.apiKey',
+              'req.headers["x-goog-api-key"]',
+            ],
           },
         };
       },

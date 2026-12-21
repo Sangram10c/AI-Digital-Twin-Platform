@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHeader } from '@/components/shared/page-header';
 import * as React from 'react';
 import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
@@ -94,14 +95,10 @@ export default function KnowledgePage() {
   return (
     <div className="space-y-6 max-w-7xl pb-16">
       {/* 1. Header */}
-      <div className="space-y-1 pb-4 border-b border-slate-800/80">
-        <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-          Codebase Knowledge & Embeddings
-        </h1>
-        <p className="text-xs text-slate-400">
-          AST heuristics, normalized documentation files, and 768-dimensional pgvector embeddings.
-        </p>
-      </div>
+      <PageHeader
+        title="Knowledge base"
+        description="Explore indexed code and documents, and check what your AI can search."
+      />
 
       {/* 2. Key Metrics Overview */}
       <KnowledgeMetrics statistics={statistics} />

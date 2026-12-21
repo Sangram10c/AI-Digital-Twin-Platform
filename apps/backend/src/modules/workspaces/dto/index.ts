@@ -224,6 +224,12 @@ export class WorkspaceResponseDto {
   @ApiProperty()
   ownerId!: string;
 
+  @ApiProperty({
+    enum: WorkspaceMemberRole,
+    description: 'Role of the signed-in user in this workspace',
+  })
+  role!: WorkspaceMemberRole;
+
   @ApiProperty({ enum: WorkspaceStatus })
   status!: WorkspaceStatus;
 

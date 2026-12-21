@@ -18,6 +18,7 @@ import {
   Logger,
   ServiceUnavailableException,
 } from '@nestjs/common';
+import { providerId } from '../../ai-knowledge/providers/workspace-providers';
 import { MessageRole } from '@prisma/client';
 import { SearchService } from '../../search/search.service';
 import type { RankedSearchHit } from '../../search/interfaces/search.interfaces';
@@ -29,6 +30,7 @@ import { PromptBuilderService } from './prompt-builder.service';
 import { CitationBuilderService } from './citation-builder.service';
 import { AiResponseFormatterService } from './ai-response-formatter.service';
 import { AiRequestLoggingService } from './ai-request-logging.service';
+import { WorkspaceAiKeysService } from './workspace-ai-keys.service';
 import { TokenBudgetService } from './token-budget.service';
 
 @Injectable()
@@ -43,6 +45,7 @@ export class ConversationOrchestratorService {
     private readonly citationBuilder: CitationBuilderService,
     private readonly formatter: AiResponseFormatterService,
     private readonly loggingService: AiRequestLoggingService,
+    private readonly workspaceKeys: WorkspaceAiKeysService,
     private readonly tokenBudget: TokenBudgetService,
   ) {}
 
@@ -52,7 +55,21 @@ export class ConversationOrchestratorService {
 
   async chat(request: ChatRequest): Promise<ChatResponse> {
     const started = Date.now();
-    const provider = request.provider ?? CHAT_DEFAULTS.defaultProvider;
+    const requestedProvider = request.provider ?? CHAT_DEFAULTS.defaultProvider;
+    const workspaceKey = requestedProvider.startsWith('workspace-');
+    const provider = providerId(
+      workspaceKey ? requestedProvider.slice(10) : requestedProvider,
+    );
+
+    // Reject unavailable connections before creating a conversation or storing a prompt.
+    // Membership and key ownership are checked again when the queued call starts.
+    if (workspaceKey) {
+      await this.workspaceKeys.requireConnection(
+        request.workspaceId,
+        request.userId,
+        provider,
+      );
+    }
 
     // Map arbitrary topK to valid SearchTopK literal (5 | 10 | 20 | 50).
     const requestedTopK = request.topK ?? CHAT_DEFAULTS.topK;
@@ -68,11 +85,13 @@ export class ConversationOrchestratorService {
     let conversationId = request.conversationId;
     if (conversationId) {
       // Validate that conversation exists, is active, and belongs to user & workspace
-      await this.conversationService.assertOwnership(
+      const storedRepositoryId = await this.conversationService.assertOwnership(
         conversationId,
         request.userId,
         request.workspaceId,
       );
+      if (storedRepositoryId)
+        request = { ...request, repositoryIds: [storedRepositoryId] };
     } else {
       const conv = await this.conversationService.createConversation({
         userId: request.userId,
@@ -166,15 +185,21 @@ export class ConversationOrchestratorService {
     );
     const aiStarted = Date.now();
 
-    const aiResult = await this.providerFallback.generateWithFallback(
-      {
-        provider,
-        systemPrompt: builtPrompt.systemPrompt,
-        userPrompt: builtPrompt.userPrompt,
-        temperature: request.temperature ?? 0.2,
-      },
-      { workspaceId: request.workspaceId },
-    );
+    const prompt = {
+      provider,
+      systemPrompt: builtPrompt.systemPrompt,
+      userPrompt: builtPrompt.userPrompt,
+      temperature: request.temperature ?? 0.2,
+    };
+    const aiResult = workspaceKey
+      ? await this.workspaceKeys.generate(
+          request.workspaceId,
+          request.userId,
+          prompt,
+        )
+      : await this.providerFallback.generateWithFallback(prompt, {
+          workspaceId: request.workspaceId,
+        });
 
     const aiLatencyMs = Date.now() - aiStarted;
 
@@ -218,9 +243,9 @@ export class ConversationOrchestratorService {
     });
 
     // Update conversation record's active provider & model
-    void this.conversationService.updateProvider(
+    await this.conversationService.updateProvider(
       conversationId,
-      aiResult.provider,
+      workspaceKey ? requestedProvider : aiResult.provider,
       aiResult.model,
     );
 

@@ -33,7 +33,7 @@ export function ConversationItem({
   };
 
   const title = conversation.title || 'New Conversation';
-  const repoName = conversation.repositoryName || 'All Repositories';
+  const repoName = conversation.repositoryName;
 
   return (
     <div
@@ -140,7 +140,7 @@ export function ConversationItem({
         ) : (
           <div className="flex flex-col truncate flex-1 min-w-0">
             <span className="truncate font-medium text-xs text-white">{title}</span>
-            <span className="truncate text-[10px] text-slate-400 font-mono">{repoName}</span>
+            {repoName && <span className="truncate text-xs text-muted-foreground">{repoName}</span>}
           </div>
         )}
       </div>

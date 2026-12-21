@@ -29,7 +29,7 @@ export function DashboardHeader({
   const displayName = user?.displayName || user?.email?.split('@')[0] || 'Developer';
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-800/80">
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 flex-wrap">
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-2.5 break-words">
           <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">

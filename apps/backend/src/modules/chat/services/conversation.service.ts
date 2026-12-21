@@ -41,7 +41,9 @@ export class ConversationService {
         },
         select: { id: true },
       });
-      validRepositoryId = repo?.id ?? null;
+      if (!repo)
+        throw new NotFoundException('Repository unavailable in this workspace');
+      validRepositoryId = repo.id;
     }
 
     const conversation = await this.prisma.conversation.create({
@@ -63,7 +65,7 @@ export class ConversationService {
       where: { id },
       include: {
         repository: {
-          select: { id: true, name: true },
+          select: { id: true, name: true, fullName: true },
         },
         messages: {
           include: {
@@ -117,6 +119,10 @@ export class ConversationService {
 
     return {
       ...conversation,
+      repositoryName:
+        conversation.repository?.fullName ??
+        conversation.repository?.name ??
+        null,
       messages,
     };
   }
@@ -140,7 +146,7 @@ export class ConversationService {
         take: params.limit,
         include: {
           repository: {
-            select: { id: true, name: true },
+            select: { id: true, name: true, fullName: true },
           },
           _count: { select: { messages: true } },
         },
@@ -155,7 +161,11 @@ export class ConversationService {
     ]);
 
     return {
-      data,
+      data: data.map((item) => ({
+        ...item,
+        repositoryName:
+          item.repository?.fullName ?? item.repository?.name ?? null,
+      })),
       total,
       page: params.page,
       limit: params.limit,
@@ -387,10 +397,15 @@ export class ConversationService {
     conversationId: string,
     userId: string,
     workspaceId?: string,
-  ): Promise<void> {
+  ) {
     const row = await this.prisma.conversation.findUnique({
       where: { id: conversationId },
-      select: { userId: true, workspaceId: true, deletedAt: true },
+      select: {
+        userId: true,
+        workspaceId: true,
+        deletedAt: true,
+        repositoryId: true,
+      },
     });
     if (!row || row.deletedAt) {
       throw new NotFoundException(`Conversation ${conversationId} not found`);
@@ -403,6 +418,7 @@ export class ConversationService {
         'Conversation does not belong to the specified workspace',
       );
     }
+    return row.repositoryId;
   }
 
   /**

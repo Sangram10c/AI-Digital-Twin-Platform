@@ -81,12 +81,8 @@ export function SearchEmptyState({
               <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-4.3-4.3" />
             </svg>
           </div>
-          <h3 className="text-base font-bold text-white tracking-tight">
-            Search Codebase Knowledge
-          </h3>
-          <p className="text-xs text-slate-400">
-            Query indexed files, commit diffs, functions, and documentation across your workspace.
-          </p>
+          <h3 className="text-base font-bold text-white tracking-tight">Try a search</h3>
+          <p className="text-xs text-slate-400">Choose a suggestion or enter your own question.</p>
         </div>
 
         {/* Suggested Quick Prompts */}
@@ -95,7 +91,7 @@ export function SearchEmptyState({
             <button
               key={s}
               onClick={() => onSelectSuggestion(s, 'hybrid')}
-              className="text-xs px-3 py-1.5 rounded-xl border border-slate-800 bg-slate-900/80 text-slate-300 hover:border-slate-700 hover:text-white hover:bg-slate-800/80 transition-all font-mono shadow-sm"
+              className="text-sm px-3 py-2 rounded-xl border border-border bg-muted text-foreground hover:border-primary hover:text-primary transition-colors"
             >
               {s}
             </button>

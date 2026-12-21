@@ -85,10 +85,15 @@ describe('ConversationService', () => {
     });
 
     it('should return the conversation when the user owns it', async () => {
-      const conv = { id: 'conv-1', userId: 'user-1', messages: [] };
+      const conv = {
+        id: 'conv-1',
+        userId: 'user-1',
+        messages: [],
+        repository: { id: 'repo-1', name: 'api', fullName: 'team/api' },
+      };
       mockPrisma.conversation.findUnique.mockResolvedValue(conv);
       const result = await service.getConversation('conv-1', 'user-1');
-      expect(result).toEqual(conv);
+      expect(result).toEqual({ ...conv, repositoryName: 'team/api' });
     });
   });
 

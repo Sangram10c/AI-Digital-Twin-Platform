@@ -8,7 +8,10 @@ export type SupportedAiProvider =
   | 'gemini'
   | 'openai'
   | 'anthropic'
-  | 'ollama';
+  | 'ollama'
+  | 'xai'
+  | 'deepseek'
+  | 'mistral';
 
 export type AiAnalysisKind =
   'repository' | 'commit' | 'pull_request' | 'issue' | 'document';
@@ -21,6 +24,7 @@ export interface AiProviderResult<T = Record<string, unknown>> {
   model: string;
   output: T;
   rawText: string;
+  tokens?: number;
   latencyMs: number;
 }
 

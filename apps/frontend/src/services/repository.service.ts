@@ -62,7 +62,8 @@ export const repositoryService = {
       return list.map((r: RawRepository) => ({
         id: r.id,
         name: r.name,
-        fullName: r.fullName || `${r.owner || 'org'}/${r.name}`,
+        fullName:
+          r.fullName || (r.owner || r.ownerName ? `${r.owner || r.ownerName}/${r.name}` : r.name),
         owner: r.owner || r.ownerName,
         description: r.description,
         defaultBranch: r.defaultBranch || 'main',

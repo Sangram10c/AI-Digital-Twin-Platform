@@ -146,7 +146,7 @@ export default function WorkspaceMembersPage() {
     <div className="space-y-6 max-w-5xl pb-16">
       <PageHeader
         title="Members & Roles"
-        description="Manage workspace team members, invite developers, and configure granular authorization roles."
+        description="Invite teammates and manage their access."
         badge={
           <Badge variant="outline" className="font-mono text-[10px]">
             {members.length} {members.length === 1 ? 'Member' : 'Members'}

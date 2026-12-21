@@ -78,7 +78,48 @@ describe('WorkspacesService', () => {
     const result = await service.create('user-1', { name: 'Acme' });
 
     expect(result.slug).toBe('acme');
+    expect(result.role).toBe(WorkspaceMemberRole.OWNER);
     expect(prisma.workspace.create).toHaveBeenCalled();
+  });
+
+  it('returns only the requesting user role for each workspace', async () => {
+    prisma.workspace.findMany.mockResolvedValue([
+      { id: 'ws-a', members: [{ role: WorkspaceMemberRole.OWNER }] },
+      { id: 'ws-b', members: [{ role: WorkspaceMemberRole.MEMBER }] },
+      { id: 'removed', members: [] },
+    ]);
+    const list = await service.findAllForUser('user-1');
+    expect(prisma.workspace.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        include: {
+          settings: true,
+          members: { where: { userId: 'user-1' }, select: { role: true } },
+        },
+      }),
+    );
+    expect(list.map(({ id, role }) => [id, role])).toEqual([
+      ['ws-a', 'OWNER'],
+      ['ws-b', 'MEMBER'],
+    ]);
+    expect(list[0]).not.toHaveProperty('members');
+  });
+
+  it('keeps the signed-in administrator role on workspace detail and update', async () => {
+    const workspace = {
+      id: 'ws-a',
+      ownerId: 'other',
+      status: WorkspaceStatus.ACTIVE,
+      deletedAt: null,
+    };
+    prisma.workspace.findFirst.mockResolvedValue(workspace);
+    prisma.workspace.update.mockResolvedValue(workspace);
+    prisma.workspaceMember.findUnique.mockResolvedValue({
+      role: WorkspaceMemberRole.ADMIN,
+    });
+    expect((await service.findOne('ws-a', 'user-1')).role).toBe('ADMIN');
+    expect(
+      (await service.update('ws-a', 'user-1', { description: 'Updated' })).role,
+    ).toBe('ADMIN');
   });
 
   it('rejects inviting an existing member', async () => {

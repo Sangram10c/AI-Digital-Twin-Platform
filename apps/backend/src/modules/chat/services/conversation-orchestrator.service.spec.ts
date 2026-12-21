@@ -12,6 +12,7 @@ import { PromptBuilderService } from './prompt-builder.service';
 import { CitationBuilderService } from './citation-builder.service';
 import { AiResponseFormatterService } from './ai-response-formatter.service';
 import { AiRequestLoggingService } from './ai-request-logging.service';
+import { WorkspaceAiKeysService } from './workspace-ai-keys.service';
 import { TokenBudgetService } from './token-budget.service';
 import { MessageRole } from '@prisma/client';
 
@@ -32,6 +33,7 @@ describe('ConversationOrchestratorService', () => {
     search: jest.fn(),
   };
 
+  const workspaceKeys = { generate: jest.fn(), requireConnection: jest.fn() };
   const mockProviderFallback = {
     generateWithFallback: jest.fn(),
   };
@@ -67,6 +69,7 @@ describe('ConversationOrchestratorService', () => {
         ConversationOrchestratorService,
         { provide: ConversationService, useValue: mockConversationService },
         { provide: SearchService, useValue: mockSearchService },
+        { provide: WorkspaceAiKeysService, useValue: workspaceKeys },
         { provide: AiProviderFallbackService, useValue: mockProviderFallback },
         { provide: PromptBuilderService, useValue: mockPromptBuilder },
         { provide: CitationBuilderService, useValue: mockCitationBuilder },
@@ -206,6 +209,51 @@ describe('ConversationOrchestratorService', () => {
     expect(mockCitationBuilder.persistCitations).toHaveBeenCalledTimes(1);
   });
 
+  it('does not persist a prompt when a workspace connection is unavailable', async () => {
+    workspaceKeys.requireConnection.mockRejectedValueOnce(
+      new Error('disconnected'),
+    );
+    await expect(
+      orchestrator.chat({
+        userId: 'member',
+        workspaceId: 'ws',
+        query: 'question',
+        provider: 'workspace-gemini',
+      }),
+    ).rejects.toThrow('disconnected');
+    expect(mockConversationService.createConversation).not.toHaveBeenCalled();
+    expect(mockConversationService.addMessage).not.toHaveBeenCalled();
+    expect(workspaceKeys.generate).not.toHaveBeenCalled();
+  });
+
+  it('never retries a workspace key failure with a platform provider', async () => {
+    mockConversationService.addMessage.mockResolvedValue({ id: 'msg-user' });
+    mockConversationService.getHistory.mockResolvedValue([]);
+    mockSearchService.search.mockResolvedValue({ results: [] });
+    mockPromptBuilder.build.mockResolvedValue({
+      systemPrompt: 'system',
+      userPrompt: 'question',
+    });
+    workspaceKeys.generate.mockRejectedValueOnce(
+      new ServiceUnavailableException('quota'),
+    );
+    await expect(
+      orchestrator.chat({
+        userId: 'member',
+        workspaceId: 'ws',
+        conversationId: 'conversation',
+        query: 'question',
+        provider: 'workspace-gemini',
+      }),
+    ).rejects.toThrow('quota');
+    expect(workspaceKeys.generate).toHaveBeenCalledWith(
+      'ws',
+      'member',
+      expect.objectContaining({ provider: 'gemini' }),
+    );
+    expect(mockProviderFallback.generateWithFallback).not.toHaveBeenCalled();
+  });
+
   it('should reuse existing conversation if conversationId is passed', async () => {
     mockConversationService.addMessage
       .mockResolvedValueOnce({ id: 'msg-user-2', role: MessageRole.USER })
@@ -234,13 +282,20 @@ describe('ConversationOrchestratorService', () => {
     mockCitationBuilder.buildSources.mockReturnValue([]);
     mockFormatter.format.mockReturnValue({ answer: 'Answer text' });
 
+    mockConversationService.assertOwnership.mockResolvedValueOnce('saved-repo');
     await orchestrator.chat({
       userId: 'user-1',
       workspaceId: 'ws-1',
       conversationId: 'existing-conv-id',
+      repositoryIds: ['unrelated-repo'],
       query: 'Follow up question',
     });
 
+    const scope: unknown = expect.objectContaining({
+      repositoryIds: ['saved-repo'],
+    });
+    expect(mockSearchService.search).toHaveBeenCalledWith('user-1', scope);
+    expect(mockPromptBuilder.build).toHaveBeenCalledWith(scope);
     expect(mockConversationService.createConversation).not.toHaveBeenCalled();
     expect(mockConversationService.addMessage).toHaveBeenCalledWith(
       expect.objectContaining({ conversationId: 'existing-conv-id' }),

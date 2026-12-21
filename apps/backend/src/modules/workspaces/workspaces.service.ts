@@ -23,25 +23,7 @@ import {
 } from './dto';
 import { appendSlugSuffix, slugifyWorkspaceName } from './utils/slug.util';
 
-const workspaceInclude = {
-  settings: true,
-  members: {
-    include: {
-      user: {
-        select: {
-          id: true,
-          email: true,
-          displayName: true,
-          firstName: true,
-          lastName: true,
-          status: true,
-          deletedAt: true,
-        },
-      },
-    },
-    orderBy: { joinedAt: 'asc' as const },
-  },
-} satisfies Prisma.WorkspaceInclude;
+const workspaceInclude = { settings: true } satisfies Prisma.WorkspaceInclude;
 
 @Injectable()
 export class WorkspacesService {
@@ -98,7 +80,7 @@ export class WorkspacesService {
       );
     }
 
-    return this.toWorkspaceResponse(workspace);
+    return this.toWorkspaceResponse(workspace, WorkspaceMemberRole.OWNER);
   }
 
   async findAllForUser(userId: string) {
@@ -108,22 +90,31 @@ export class WorkspacesService {
         status: { not: WorkspaceStatus.DELETED },
         members: { some: { userId } },
       },
-      include: workspaceInclude,
+      include: {
+        ...workspaceInclude,
+        members: { where: { userId }, select: { role: true } },
+      },
       orderBy: { createdAt: 'desc' },
     });
 
-    return workspaces.map((workspace) => this.toWorkspaceResponse(workspace));
+    return workspaces.flatMap((workspace) => {
+      // A membership may have been removed between the workspace and relation queries.
+      const membership = workspace.members[0];
+      return membership
+        ? [this.toWorkspaceResponse(workspace, membership.role)]
+        : [];
+    });
   }
 
   async findOne(workspaceId: string, userId: string) {
     const workspace = await this.getActiveWorkspace(workspaceId);
-    await this.assertMembership(workspaceId, userId);
-    return this.toWorkspaceResponse(workspace);
+    const membership = await this.getMembership(workspaceId, userId);
+    return this.toWorkspaceResponse(workspace, membership.role);
   }
 
   async update(workspaceId: string, userId: string, dto: UpdateWorkspaceDto) {
     await this.getActiveWorkspace(workspaceId);
-    await this.assertMembership(workspaceId, userId);
+    const membership = await this.getMembership(workspaceId, userId);
 
     if (dto.name) {
       await this.assertUniqueWorkspaceName(dto.name, workspaceId);
@@ -139,7 +130,7 @@ export class WorkspacesService {
       include: workspaceInclude,
     });
 
-    return this.toWorkspaceResponse(workspace);
+    return this.toWorkspaceResponse(workspace, membership.role);
   }
 
   async remove(workspaceId: string, userId: string) {
@@ -150,13 +141,15 @@ export class WorkspacesService {
       throw new ForbiddenException('Only the workspace owner can delete it');
     }
 
-    await this.prisma.workspace.update({
-      where: { id: workspaceId },
-      data: {
-        deletedAt: new Date(),
-        status: WorkspaceStatus.DELETED,
-      },
-    });
+    await this.prisma.$transaction([
+      this.prisma.workspace.update({
+        where: { id: workspaceId, ownerId: userId },
+        data: { deletedAt: new Date(), status: WorkspaceStatus.DELETED },
+      }),
+      this.prisma.workspaceAiCredential.deleteMany({
+        where: { workspaceId },
+      }),
+    ]);
 
     return { message: 'Workspace deleted successfully' };
   }
@@ -410,6 +403,7 @@ export class WorkspacesService {
         where: { id: workspaceId },
         data: { ownerId: dto.newOwnerId },
       });
+      await tx.workspaceAiCredential.deleteMany({ where: { workspaceId } });
 
       await tx.workspaceMember.update({
         where: { id: newOwnerMembership.id },
@@ -571,26 +565,30 @@ export class WorkspacesService {
     };
   }
 
-  private toWorkspaceResponse(workspace: {
-    id: string;
-    name: string;
-    slug: string;
-    description: string | null;
-    ownerId: string;
-    status: WorkspaceStatus;
-    createdAt: Date;
-    updatedAt: Date;
-    settings: {
-      defaultAiProvider: string | null;
-      defaultAiModel: string | null;
-      defaultEmbeddingModel: string | null;
-      autoSyncEnabled: boolean;
-      notificationsEnabled: boolean;
-      preferences: Prisma.JsonValue;
-    } | null;
-  }) {
+  private toWorkspaceResponse(
+    workspace: {
+      id: string;
+      name: string;
+      slug: string;
+      description: string | null;
+      ownerId: string;
+      status: WorkspaceStatus;
+      createdAt: Date;
+      updatedAt: Date;
+      settings: {
+        defaultAiProvider: string | null;
+        defaultAiModel: string | null;
+        defaultEmbeddingModel: string | null;
+        autoSyncEnabled: boolean;
+        notificationsEnabled: boolean;
+        preferences: Prisma.JsonValue;
+      } | null;
+    },
+    role: WorkspaceMemberRole,
+  ) {
     return {
       id: workspace.id,
+      role,
       name: workspace.name,
       slug: workspace.slug,
       description: workspace.description,

@@ -1,6 +1,9 @@
 'use client';
 
 import * as React from 'react';
+import Link from 'next/link';
+import { useAuthStore } from '@/store/auth.store';
+import { hasPermission } from '@/lib/permissions';
 import { useRouter } from 'next/navigation';
 import { Card, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -21,6 +24,7 @@ import { workspaceService } from '@/services/workspace.service';
 
 export default function WorkspacesPage() {
   const router = useRouter();
+  const user = useAuthStore((state) => state.user);
   const { workspaces, setWorkspaces, setCurrentWorkspace } = useWorkspaceStore();
   const [createModalOpen, setCreateModalOpen] = React.useState(false);
   const [newWorkspaceName, setNewWorkspaceName] = React.useState('');
@@ -85,9 +89,7 @@ export default function WorkspacesPage() {
           <h1 className="text-2xl font-bold text-white tracking-tight sm:text-3xl">
             Your Workspaces
           </h1>
-          <p className="text-xs sm:text-sm text-slate-400 mt-1">
-            Choose a workspace to explore its repositories, search history, and conversations.
-          </p>
+          <p className="text-xs sm:text-sm text-slate-400 mt-1">Choose a workspace to continue.</p>
         </div>
         <Button onClick={() => setCreateModalOpen(true)} size="sm" variant="ai" className="text-xs">
           <svg
@@ -132,7 +134,7 @@ export default function WorkspacesPage() {
           </Button>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
           {workspaces.map((ws) => (
             <Card
               key={ws.id || ws.slug}
@@ -148,7 +150,7 @@ export default function WorkspacesPage() {
                     className="bg-blue-950/60 text-blue-400 border border-blue-500/20 font-bold"
                   />
                   <Badge variant="secondary" size="sm" className="font-mono text-[10px]">
-                    {ws.role || 'MEMBER'}
+                    {ws.role || 'Role unavailable'}
                   </Badge>
                 </div>
                 <div>
@@ -165,8 +167,46 @@ export default function WorkspacesPage() {
               </div>
 
               <div className="pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-                <span className="font-mono text-[11px]">Enter Workspace</span>
-                <span className="text-blue-400 font-bold text-sm">→</span>
+                <Link
+                  href={'/' + ws.slug + '/dashboard'}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setCurrentWorkspace(ws);
+                  }}
+                  className="font-medium text-foreground hover:text-primary"
+                >
+                  Enter Workspace{' '}
+                  <span aria-hidden="true" className="text-primary">
+                    &#8594;
+                  </span>
+                </Link>
+                {hasPermission('workspace.manage', user, ws) && (
+                  <Link
+                    href={'/' + ws.slug + '/settings'}
+                    aria-label={'Settings for ' + ws.name}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setCurrentWorkspace(ws);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 font-medium text-foreground transition-colors hover:bg-primary/10 hover:text-primary focus-visible:outline-primary"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    >
+                      <path d="M4 7h5m4 0h7M4 17h10m4 0h2" />
+                      <circle cx="11" cy="7" r="2" />
+                      <circle cx="16" cy="17" r="2" />
+                    </svg>
+                    Settings
+                  </Link>
+                )}
               </div>
             </Card>
           ))}

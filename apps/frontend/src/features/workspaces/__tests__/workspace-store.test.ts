@@ -40,6 +40,17 @@ describe('Workspace Store', () => {
   });
 
   describe('setWorkspaces()', () => {
+    it('refreshes a persisted workspace role and clears removed memberships', () => {
+      const store = useWorkspaceStore.getState();
+      store.setCurrentWorkspace(mockWorkspaceA);
+      store.setWorkspaces([{ ...mockWorkspaceA, role: 'OWNER' }]);
+      expect(store.resolveActiveWorkspace()?.role).toBe('OWNER');
+      store.setWorkspaces([{ ...mockWorkspaceA, role: 'MEMBER' }]);
+      expect(useWorkspaceStore.getState().currentWorkspace?.role).toBe('MEMBER');
+      store.setWorkspaces([mockWorkspaceB]);
+      expect(useWorkspaceStore.getState().currentWorkspace).toBeNull();
+    });
+
     it('stores the workspaces list', () => {
       useWorkspaceStore.getState().setWorkspaces([mockWorkspaceA, mockWorkspaceB]);
       expect(useWorkspaceStore.getState().workspaces).toHaveLength(2);

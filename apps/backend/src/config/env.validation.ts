@@ -83,6 +83,7 @@ export const envValidationSchema = Joi.object({
   }),
 
   // AI (hybrid digest pipeline)
+  AI_CREDENTIAL_ENCRYPTION_KEY: Joi.string().min(32).empty('').optional(),
   AI_DEFAULT_PROVIDER: Joi.string()
     .valid(
       'groq',

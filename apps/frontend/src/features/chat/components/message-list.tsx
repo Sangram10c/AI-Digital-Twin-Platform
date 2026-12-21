@@ -48,9 +48,9 @@ export function MessageList({
   return (
     <div
       ref={containerRef}
-      className="flex-1 min-h-0 overflow-y-auto w-full px-4 sm:px-6 py-4 space-y-4 overscroll-contain"
+      className="flex-1 min-h-0 overflow-y-auto w-full px-4 sm:px-8 py-6 sm:py-9 overscroll-contain"
     >
-      <div className="w-full space-y-4">
+      <div className="mx-auto w-full max-w-3xl space-y-5">
         {messages.map((msg) => (
           <ChatMessage
             key={msg.id}

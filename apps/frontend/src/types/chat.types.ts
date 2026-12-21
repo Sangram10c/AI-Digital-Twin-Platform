@@ -5,6 +5,7 @@
 
 export type AIProvider =
   | 'gemini'
+  | `workspace-${string}`
   | 'groq'
   | 'openai'
   | 'anthropic'

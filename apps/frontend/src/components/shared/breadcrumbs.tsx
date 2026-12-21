@@ -46,6 +46,7 @@ export function Breadcrumbs({
         return [{ label: 'Workspaces', href: '/workspaces' }, { label: 'GitHub Integration' }];
       segments.unshift(currentWorkspace.slug);
     }
+    if (segments[1] === 'chat') segments.splice(2);
     if (segments.length === 0) return [];
 
     return segments.map((seg, i) => {

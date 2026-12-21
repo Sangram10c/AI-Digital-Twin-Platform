@@ -16,8 +16,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { WorkspaceKeys } from '@/features/settings/components/workspace-keys';
 import { useWorkspaceStore } from '@/store/workspace.store';
-import { usePermissions } from '@/hooks/use-permissions';
+import { useAuthStore } from '@/store/auth.store';
+import { hasPermission } from '@/lib/permissions';
 import { workspaceService } from '@/services/workspace.service';
 import { Workspace } from '@/types/workspace.types';
 import { LoadingSpinner } from '@/components/shared/loading-spinner';
@@ -35,36 +37,18 @@ export default function WorkspaceSettingsPage() {
   const params = useParams();
   const slug = (params?.workspaceSlug as string) || 'default';
   const { currentWorkspace, workspaces } = useWorkspaceStore();
-  const { isOwner, isAdmin, can } = usePermissions();
-
-  const activeWorkspace = currentWorkspace ||
-    workspaces.find((w) => w.slug === slug) || {
-      id: 'default',
-      name: slug,
-      slug,
-      role: 'OWNER',
-    };
-
-  const workspaceId = activeWorkspace.id;
+  const user = useAuthStore((state) => state.user);
+  const activeWorkspace =
+    workspaces.find((w) => w.slug === slug) ??
+    (currentWorkspace?.slug === slug ? currentWorkspace : null);
+  const workspaceId = activeWorkspace?.id ?? '';
 
   // Fetch real workspace settings from backend
   const { data: workspaceData, isLoading } = useQuery({
-    queryKey: ['workspace', workspaceId, 'details'],
+    queryKey: ['workspace', workspaceId, 'details', user?.id],
     queryFn: () => workspaceService.getWorkspaceById(workspaceId),
     enabled: Boolean(workspaceId && workspaceId !== 'default'),
   });
-
-  const canManage = isOwner || isAdmin || can('workspace.manage');
-
-  if (!canManage && !isLoading) {
-    return (
-      <ForbiddenState
-        title="Workspace Settings Restricted"
-        description="Only workspace Owners and Admins can view and modify settings for this workspace."
-        backHref={`/${slug}/dashboard`}
-      />
-    );
-  }
 
   if (isLoading) {
     return (
@@ -75,8 +59,22 @@ export default function WorkspaceSettingsPage() {
     );
   }
 
+  if (!workspaceData || !hasPermission('workspace.manage', user, workspaceData)) {
+    return (
+      <ForbiddenState
+        title="Workspace Settings Restricted"
+        description="Only workspace owners and admins can manage this workspace."
+        backHref={'/' + slug + '/dashboard'}
+      />
+    );
+  }
+
   return (
-    <WorkspaceSettingsContent workspace={workspaceData || activeWorkspace} isOwner={isOwner} />
+    <WorkspaceSettingsContent
+      key={workspaceData.id}
+      workspace={workspaceData}
+      isOwner={workspaceData.role === 'OWNER'}
+    />
   );
 }
 
@@ -173,7 +171,7 @@ function WorkspaceSettingsContent({
     <div className="space-y-6 max-w-4xl mx-auto pb-16">
       <PageHeader
         title="Workspace Settings"
-        description="Configure workspace identity, team permissions, AI LLM models, and ingestion preferences."
+        description="Manage your workspace, AI providers and preferences."
         badge={
           <Badge variant="outline" className="font-mono text-[10px]">
             {workspace.role || 'MEMBER'}
@@ -304,6 +302,7 @@ function WorkspaceSettingsContent({
 
         {/* 2. AI Providers Tab */}
         <TabsContent value="ai" className="space-y-6">
+          <WorkspaceKeys key={workspaceId} workspaceId={workspaceId} />
           <AiProviderSettings
             defaultProvider={aiProvider}
             onDefaultProviderChange={(p) => {
