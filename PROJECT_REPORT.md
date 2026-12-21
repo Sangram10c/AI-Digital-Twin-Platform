@@ -1,6 +1,6 @@
 # 📊 Project Report — AI Engineering Intelligence Platform
 
-> Generated: December 21, 2026 at 07:20 PM
+> Generated: December 21, 2026 at 07:41 PM
 
 ---
 
@@ -64,34 +64,20 @@
 ## 🔀 Git Status
 
 - **Branch:** main
-- **Last Commit:** fix(deps): upgrade Vite to resolve critical audit finding
-- **Commit Hash:** c34b6cd
+- **Last Commit:** feat(workspaces): add encrypted AI provider keys, usage tracking and repository-scoped chat
+- **Commit Hash:** b4af4e6
 - **Author:** Sangram Chougule
 - **Status:** 🟡 Uncommitted changes
 
 ### Modified Files
 
-- .env.example
 - CURRENT_STATUS.md
-- apps/backend/.env.example
-- apps/backend/prisma/schema.prisma
-- apps/backend/src/app.module.ts
-- apps/backend/src/config/ai.config.ts
-- apps/backend/src/config/env.validation.ts
-- apps/backend/src/modules/ai-knowledge/ai-knowledge.module.ts
-- apps/backend/src/modules/ai-knowledge/interfaces/ai-knowledge.interfaces.ts
-- apps/backend/src/modules/ai-knowledge/providers/ai-providers.service.ts
-- apps/backend/src/modules/chat/chat.module.ts
-- apps/backend/src/modules/chat/constants/chat.constants.ts
-- apps/backend/src/modules/chat/controllers/chat.controller.ts
-- apps/backend/src/modules/chat/dto/chat.dto.ts
-- apps/backend/src/modules/chat/interfaces/chat.interfaces.ts
-- apps/backend/src/modules/chat/services/conversation-orchestrator.service.spec.ts
-- apps/backend/src/modules/chat/services/conversation-orchestrator.service.ts
-- apps/backend/src/modules/chat/services/conversation.service.spec.ts
-- apps/backend/src/modules/chat/services/conversation.service.ts
-- apps/backend/src/modules/workspaces/dto/index.ts
-- _...and 48 more_
+- apps/frontend/package.json
+- apps/frontend/src/app/layout.tsx
+- apps/frontend/src/middleware.ts
+- package-lock.json
+- apps/frontend/AGENTS.md
+- apps/frontend/src/components/web-analytics.tsx
 
 ---
 

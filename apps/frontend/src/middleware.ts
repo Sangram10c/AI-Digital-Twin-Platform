@@ -15,6 +15,7 @@ export function middleware(request: NextRequest) {
 
   const isPublicRoute =
     pathname === '/' ||
+    pathname.startsWith('/_vercel/insights/') ||
     pathname.startsWith('/features') ||
     pathname.startsWith('/pricing') ||
     pathname === '/documentation' ||
