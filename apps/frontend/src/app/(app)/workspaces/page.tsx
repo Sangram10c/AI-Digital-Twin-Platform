@@ -20,6 +20,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { LoadingSpinner } from '@/components/shared/loading-spinner';
 import { useWorkspaceStore } from '@/store/workspace.store';
+import { repositoryService } from '@/services/repository.service';
 import { workspaceService } from '@/services/workspace.service';
 
 export default function WorkspacesPage() {
@@ -29,31 +30,62 @@ export default function WorkspacesPage() {
   const [createModalOpen, setCreateModalOpen] = React.useState(false);
   const [newWorkspaceName, setNewWorkspaceName] = React.useState('');
   const [newWorkspaceDesc, setNewWorkspaceDesc] = React.useState('');
-  const [isLoading, setIsLoading] = React.useState(false);
+  const [needsLoad] = React.useState(() => {
+    const { loadedAt } = useWorkspaceStore.getState();
+    return !loadedAt || Date.now() - loadedAt >= 15000;
+  });
+  const [isLoading, setIsLoading] = React.useState(needsLoad);
+  const [loadFailed, setLoadFailed] = React.useState(false);
   const [isCreating, setIsCreating] = React.useState(false);
+  const [connectionError, setConnectionError] = React.useState<string | null>(null);
   const [createError, setCreateError] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    const { loadedAt } = useWorkspaceStore.getState();
-    if (loadedAt && Date.now() - loadedAt < 15000) return;
+    if (!needsLoad) return;
     async function loadWorkspaces() {
-      setIsLoading(true);
       try {
         const list = await workspaceService.getWorkspaces();
         setWorkspaces(list);
       } catch {
-        // Fallback to store
+        setLoadFailed(true);
       } finally {
         setIsLoading(false);
       }
     }
     loadWorkspaces();
-  }, [setWorkspaces]);
+  }, [needsLoad, setWorkspaces]);
 
   const handleSelectWorkspace = (slug: string) => {
     const ws = workspaces.find((w) => w.slug === slug);
     if (ws) setCurrentWorkspace(ws);
     router.push(`/${slug}/dashboard`);
+  };
+
+  const connectFirstWorkspace = async () => {
+    if (isCreating || workspaces.length) return;
+    setIsCreating(true);
+    setConnectionError(null);
+    try {
+      const workspace = await workspaceService.createWorkspace({
+        name: 'My Workspace ' + crypto.randomUUID().slice(0, 8),
+      });
+      setWorkspaces([workspace]);
+      setCurrentWorkspace(workspace);
+      try {
+        const url = await repositoryService.getConnectGithubUrl(workspace.id);
+        if (url) {
+          window.location.assign(url);
+          return;
+        }
+      } catch {
+        // Keep the workspace and allow retry without creating another one.
+      }
+      router.push('/' + workspace.slug + '/settings/integrations');
+    } catch {
+      setConnectionError('Could not create your workspace. Please try again.');
+    } finally {
+      setIsCreating(false);
+    }
   };
 
   const handleCreate = async (e: React.FormEvent) => {
@@ -114,26 +146,40 @@ export default function WorkspacesPage() {
           <LoadingSpinner size="lg" />
           <span className="text-xs text-slate-400 font-mono">Loading workspaces...</span>
         </div>
+      ) : loadFailed && !workspaces.length ? (
+        <div role="alert" className="text-center space-y-4">
+          <p>Unable to load your workspaces.</p>
+          <Button onClick={() => window.location.reload()}>Try again</Button>
+        </div>
       ) : workspaces.length === 0 ? (
         <Card className="border border-slate-800 bg-[#0b101f] p-12 text-center space-y-4 rounded-2xl">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-900 border border-slate-800 text-slate-400 text-2xl">
             🏢
           </div>
           <div className="space-y-1">
-            <CardTitle className="text-base font-bold text-white">No Workspaces Found</CardTitle>
-            <CardDescription className="text-xs text-slate-400 max-w-sm mx-auto">
-              You do not have access to any workspaces yet. Create your first workspace to connect
-              repositories.
+            <CardTitle className="text-base font-bold">Connect your first repository</CardTitle>
+            <CardDescription className="text-sm max-w-md mx-auto">
+              Connect GitHub to create a private workspace and choose which repositories to sync.
+              You can rename your workspace later.
             </CardDescription>
           </div>
-          <Button
-            onClick={() => setCreateModalOpen(true)}
-            size="sm"
-            variant="ai"
-            className="text-xs"
-          >
-            Create First Workspace
-          </Button>
+          {connectionError && (
+            <p role="alert" className="text-sm text-red-500">
+              {connectionError}
+            </p>
+          )}
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <Button onClick={connectFirstWorkspace} isLoading={isCreating} variant="ai">
+              Connect GitHub
+            </Button>
+            <Button
+              disabled={isCreating}
+              onClick={() => setCreateModalOpen(true)}
+              variant="outline"
+            >
+              Create workspace manually
+            </Button>
+          </div>
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">

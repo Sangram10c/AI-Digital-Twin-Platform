@@ -23,9 +23,7 @@ import {
   MessageResponseDto,
   RefreshTokenDto,
   RegisterDeveloperDto,
-  ResendVerificationDto,
   ResetPasswordDto,
-  VerifyEmailDto,
   AuthResponseDto,
 } from './dto';
 import type { AuthenticatedDeveloper } from './entities/authenticated-developer.entity';
@@ -43,8 +41,7 @@ export class IdentityController {
   @ApiOperation({ summary: 'Register a new user account' })
   @ApiResponse({
     status: 201,
-    description:
-      'User registered. In development, response includes devToken for POST /auth/verify-email.',
+    description: 'Active account created and signed in.',
     type: AuthResponseDto,
   })
   @ApiResponse({ status: 409, description: 'Email already registered' })
@@ -145,36 +142,6 @@ export class IdentityController {
       dto.currentPassword,
       dto.newPassword,
     );
-  }
-
-  @Public()
-  @Post('resend-verification')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Resend email verification message' })
-  @ApiResponse({
-    status: 200,
-    description:
-      'Verification email queued if applicable. In development, response includes devToken for POST /auth/verify-email.',
-    type: MessageResponseDto,
-  })
-  async resendVerification(
-    @Body() dto: ResendVerificationDto,
-  ): Promise<MessageResponseDto> {
-    return this.identityService.resendVerification(dto.email);
-  }
-
-  @Public()
-  @Post('verify-email')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Verify email address using a verification token' })
-  @ApiResponse({
-    status: 200,
-    description: 'Email verified',
-    type: MessageResponseDto,
-  })
-  @ApiResponse({ status: 400, description: 'Invalid or expired token' })
-  async verifyEmail(@Body() dto: VerifyEmailDto): Promise<MessageResponseDto> {
-    return this.identityService.verifyEmail(dto.token);
   }
 
   private getRequestContext(req: Request) {

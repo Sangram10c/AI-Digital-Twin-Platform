@@ -13,13 +13,6 @@ export class NoopEmailService implements IEmailService {
     return Promise.resolve();
   }
 
-  sendVerificationEmail(to: string, token: string): Promise<void> {
-    this.logger.log(
-      `[EMAIL:VERIFY] to=${to} token=${this.formatDevToken(token)}`,
-    );
-    return Promise.resolve();
-  }
-
   sendPasswordResetEmail(to: string, token: string): Promise<void> {
     this.logger.log(
       `[EMAIL:RESET] to=${to} token=${this.formatDevToken(token)}`,

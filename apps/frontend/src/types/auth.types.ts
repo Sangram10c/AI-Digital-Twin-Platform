@@ -32,5 +32,4 @@ export interface AuthTokens {
 export interface AuthResponse {
   user: User;
   tokens: AuthTokens;
-  devToken?: string;
 }

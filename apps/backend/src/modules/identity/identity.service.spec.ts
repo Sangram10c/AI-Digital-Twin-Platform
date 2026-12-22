@@ -44,16 +44,13 @@ describe('IdentityService', () => {
   const tokenService = {
     signAccessToken: jest.fn(),
     buildAuthTokensResponse: jest.fn(),
-    signEmailVerificationToken: jest.fn(),
     signPasswordResetToken: jest.fn(),
     verifyPasswordResetToken: jest.fn(),
-    verifyEmailVerificationToken: jest.fn(),
     getRefreshExpiration: jest.fn(),
   };
 
   const emailService = {
     sendWelcomeEmail: jest.fn(),
-    sendVerificationEmail: jest.fn(),
     sendPasswordResetEmail: jest.fn(),
   };
 
@@ -85,7 +82,7 @@ describe('IdentityService', () => {
       lastName: 'Doe',
       displayName: 'Jane Doe',
       role: 'USER',
-      status: UserStatus.PENDING_VERIFICATION,
+      status: UserStatus.ACTIVE,
       emailVerifiedAt: null,
     });
     sessionService.createSession.mockResolvedValue({ id: 'session-1' });
@@ -99,7 +96,6 @@ describe('IdentityService', () => {
       tokenType: 'Bearer',
       expiresIn: '15m',
     });
-    tokenService.signEmailVerificationToken.mockReturnValue('verify-token');
 
     const result = await service.register(
       {
@@ -112,8 +108,12 @@ describe('IdentityService', () => {
     );
 
     expect(result.tokens.accessToken).toBe('access');
+    expect(prisma.user.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ status: UserStatus.ACTIVE }) as unknown,
+    });
+    expect(result.user.emailVerifiedAt).toBeNull();
+    expect(result).not.toHaveProperty('devToken');
     expect(emailService.sendWelcomeEmail).toHaveBeenCalled();
-    expect(emailService.sendVerificationEmail).toHaveBeenCalled();
   });
 
   it('rejects duplicate email registration', async () => {

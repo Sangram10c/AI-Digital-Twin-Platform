@@ -67,7 +67,7 @@ export class IdentityService {
         displayName:
           input.displayName ??
           ([input.firstName, input.lastName].filter(Boolean).join(' ') || null),
-        status: UserStatus.PENDING_VERIFICATION,
+        status: UserStatus.ACTIVE,
       },
     });
 
@@ -75,15 +75,7 @@ export class IdentityService {
       user.email,
       user.displayName ?? user.email,
     );
-    const verificationToken = await this.sendVerificationEmail(user);
-
-    const authResponse = await this.createAuthResponse(user, context);
-
-    if (process.env.NODE_ENV !== 'production') {
-      authResponse.devToken = verificationToken;
-    }
-
-    return authResponse;
+    return this.createAuthResponse(user, context);
   }
 
   async login(
@@ -259,64 +251,6 @@ export class IdentityService {
     return { message: 'Password changed successfully' };
   }
 
-  async resendVerification(
-    email: string,
-  ): Promise<{ message: string; devToken?: string }> {
-    const normalizedEmail = email.trim().toLowerCase();
-    const user = await this.prisma.user.findUnique({
-      where: { email: normalizedEmail },
-    });
-
-    let devToken: string | undefined;
-
-    if (user && !user.deletedAt && !user.emailVerifiedAt) {
-      devToken = await this.sendVerificationEmail(user);
-      if (process.env.NODE_ENV === 'production') {
-        devToken = undefined;
-      }
-    }
-
-    return {
-      message:
-        'If an unverified account exists for that email, a verification message has been sent.',
-      ...(devToken ? { devToken } : {}),
-    };
-  }
-
-  async verifyEmail(token: string): Promise<{ message: string }> {
-    let payload;
-    try {
-      payload = this.tokenService.verifyEmailVerificationToken(token);
-    } catch {
-      throw new BadRequestException('Invalid or expired verification token');
-    }
-
-    const user = await this.prisma.user.findUnique({
-      where: { id: payload.sub },
-    });
-
-    if (!user || user.deletedAt) {
-      throw new BadRequestException('Invalid verification token');
-    }
-
-    if (user.email !== payload.email) {
-      throw new BadRequestException('Invalid verification token');
-    }
-
-    await this.prisma.user.update({
-      where: { id: user.id },
-      data: {
-        emailVerifiedAt: new Date(),
-        status:
-          user.status === UserStatus.PENDING_VERIFICATION
-            ? UserStatus.ACTIVE
-            : user.status,
-      },
-    });
-
-    return { message: 'Email verified successfully' };
-  }
-
   toAuthenticatedUser(user: User): AuthenticatedUserResponse {
     return {
       id: user.id,
@@ -353,15 +287,6 @@ export class IdentityService {
         refresh.token,
       ),
     };
-  }
-
-  private async sendVerificationEmail(user: User): Promise<string> {
-    const token = this.tokenService.signEmailVerificationToken(
-      user.id,
-      user.email,
-    );
-    await this.emailService.sendVerificationEmail(user.email, token);
-    return token;
   }
 
   private assertUserCanAuthenticate(user: User | null): asserts user is User {

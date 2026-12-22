@@ -16,7 +16,6 @@ export const API_ENDPOINTS = {
     LOGOUT: '/auth/logout',
     FORGOT_PASSWORD: '/auth/forgot-password',
     RESET_PASSWORD: '/auth/reset-password',
-    VERIFY_EMAIL: '/auth/verify-email',
     PROFILE: '/auth/profile',
     GOOGLE: '/auth/google',
     GITHUB: '/auth/github',

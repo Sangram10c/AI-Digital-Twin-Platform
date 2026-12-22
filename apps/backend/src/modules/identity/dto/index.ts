@@ -88,23 +88,6 @@ export class ChangePasswordDto {
   newPassword!: string;
 }
 
-export class VerifyEmailDto {
-  @ApiProperty({
-    description:
-      'Email verification token — use devToken from register or resend-verification (development only)',
-    example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
-  })
-  @IsString()
-  @MinLength(20)
-  token!: string;
-}
-
-export class ResendVerificationDto {
-  @ApiProperty({ example: 'jane@example.com' })
-  @IsEmail()
-  email!: string;
-}
-
 export class LogoutDto {
   @ApiPropertyOptional({
     description: 'Refresh token to revoke for this device/session',
@@ -160,7 +143,7 @@ class AuthenticatedUserResponseDto {
   @ApiProperty({ example: 'USER' })
   role!: string;
 
-  @ApiProperty({ example: 'PENDING_VERIFICATION' })
+  @ApiProperty({ example: 'ACTIVE' })
   status!: string;
 
   @ApiPropertyOptional()
@@ -173,11 +156,4 @@ export class AuthResponseDto {
 
   @ApiProperty({ type: AuthTokensResponseDto })
   tokens!: AuthTokensResponseDto;
-
-  @ApiPropertyOptional({
-    description:
-      'Development only — email verification token for POST /auth/verify-email. Omitted in production.',
-    example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
-  })
-  devToken?: string;
 }

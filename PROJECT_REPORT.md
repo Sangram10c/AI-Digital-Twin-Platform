@@ -1,6 +1,6 @@
 # 📊 Project Report — AI Engineering Intelligence Platform
 
-> Generated: December 22, 2026 at 01:28 PM
+> Generated: December 22, 2026 at 01:33 PM
 
 ---
 
@@ -64,19 +64,31 @@
 ## 🔀 Git Status
 
 - **Branch:** main
-- **Last Commit:** docs: redesign project README with live homepage and workspace links
-- **Commit Hash:** cc2c0c5
+- **Last Commit:** fix(auth): wait for Render readiness before registration and login
+- **Commit Hash:** 4749f23
 - **Author:** Sangram Chougule
 - **Status:** 🟡 Uncommitted changes
 
 ### Modified Files
 
 - CURRENT_STATUS.md
-- apps/frontend/src/app/(auth)/login/page.tsx
-- apps/frontend/src/app/(auth)/register/page.tsx
+- CURRENT_STATUS.md.backup
+- PROJECT_REPORT.md
+- apps/backend/src/modules/identity/constants/identity.constants.ts
+- apps/backend/src/modules/identity/dto/index.ts
+- apps/backend/src/modules/identity/identity.controller.ts
+- apps/backend/src/modules/identity/identity.service.spec.ts
+- apps/backend/src/modules/identity/identity.service.ts
+- apps/backend/src/modules/identity/interfaces/auth-response.interface.ts
+- apps/backend/src/modules/identity/interfaces/email-service.interface.ts
+- apps/backend/src/modules/identity/interfaces/jwt-payload.interface.ts
+- apps/backend/src/modules/identity/services/noop-email.service.ts
+- apps/backend/src/modules/identity/services/token.service.ts
+- apps/frontend/src/app/(app)/workspaces/page.tsx
+- apps/frontend/src/config/api.config.ts
+- apps/frontend/src/services/auth.service.ts
+- apps/frontend/src/types/auth.types.ts
 - apps/frontend/AGENTS.md
-- apps/frontend/src/hooks/use-auth-readiness.test.ts
-- apps/frontend/src/hooks/use-auth-readiness.ts
 
 ---
 

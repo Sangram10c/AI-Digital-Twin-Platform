@@ -21,8 +21,6 @@ export interface AuthenticatedUserResponse {
 export interface AuthResponse {
   user: AuthenticatedUserResponse;
   tokens: AuthTokensResponse;
-  /** Development only — email verification token for Swagger testing */
-  devToken?: string;
 }
 
 export type AccessJwtPayload = JwtPayload;

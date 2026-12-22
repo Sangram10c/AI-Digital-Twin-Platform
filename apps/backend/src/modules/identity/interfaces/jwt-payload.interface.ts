@@ -8,12 +8,6 @@ export interface JwtPayload {
   type: 'access';
 }
 
-export interface EmailVerificationPayload {
-  sub: string;
-  email: string;
-  type: 'email_verify';
-}
-
 export interface PasswordResetPayload {
   sub: string;
   email: string;
