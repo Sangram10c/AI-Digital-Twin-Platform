@@ -1,6 +1,6 @@
 # 📊 Project Report — AI Engineering Intelligence Platform
 
-> Generated: December 22, 2026 at 01:33 PM
+> Generated: December 22, 2026 at 03:42 PM
 
 ---
 
@@ -64,31 +64,27 @@
 ## 🔀 Git Status
 
 - **Branch:** main
-- **Last Commit:** fix(auth): wait for Render readiness before registration and login
-- **Commit Hash:** 4749f23
+- **Last Commit:** feat(auth): activate new accounts immediately and streamline GitHub setup
+- **Commit Hash:** 6e59f25
 - **Author:** Sangram Chougule
 - **Status:** 🟡 Uncommitted changes
 
 ### Modified Files
 
 - CURRENT_STATUS.md
-- CURRENT_STATUS.md.backup
-- PROJECT_REPORT.md
-- apps/backend/src/modules/identity/constants/identity.constants.ts
-- apps/backend/src/modules/identity/dto/index.ts
-- apps/backend/src/modules/identity/identity.controller.ts
-- apps/backend/src/modules/identity/identity.service.spec.ts
-- apps/backend/src/modules/identity/identity.service.ts
-- apps/backend/src/modules/identity/interfaces/auth-response.interface.ts
-- apps/backend/src/modules/identity/interfaces/email-service.interface.ts
-- apps/backend/src/modules/identity/interfaces/jwt-payload.interface.ts
-- apps/backend/src/modules/identity/services/noop-email.service.ts
-- apps/backend/src/modules/identity/services/token.service.ts
+- apps/frontend/src/app/(app)/[workspaceSlug]/dashboard/page.tsx
+- apps/frontend/src/app/(app)/[workspaceSlug]/repositories/page.tsx
+- apps/frontend/src/app/(app)/[workspaceSlug]/settings/members/page.tsx
+- apps/frontend/src/app/(app)/[workspaceSlug]/settings/page.tsx
+- apps/frontend/src/app/(app)/settings/integrations/github/page.tsx
 - apps/frontend/src/app/(app)/workspaces/page.tsx
-- apps/frontend/src/config/api.config.ts
-- apps/frontend/src/services/auth.service.ts
-- apps/frontend/src/types/auth.types.ts
+- apps/frontend/src/app/globals.css
+- apps/frontend/src/components/layout/workspace-switcher.tsx
+- apps/frontend/src/components/shared/breadcrumbs.tsx
+- apps/frontend/src/components/shared/command-palette.tsx
+- apps/frontend/src/features/dashboard/components/dashboard-header.tsx
 - apps/frontend/AGENTS.md
+- apps/frontend/src/utils/workspace-label.ts
 
 ---
 

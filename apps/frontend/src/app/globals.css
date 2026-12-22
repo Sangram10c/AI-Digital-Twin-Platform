@@ -240,9 +240,15 @@ h3 {
   text-wrap: balance;
   letter-spacing: -0.035em;
 }
-:where(a, button, input, select, textarea):focus-visible {
+:where(a, button, input[type='checkbox'], input[type='radio'], input[type='range']):focus-visible {
   outline: 2px solid #729cff;
   outline-offset: 3px;
+}
+@layer base {
+  :where(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea):focus {
+    outline: none;
+    border-color: var(--color-primary);
+  }
 }
 main .grid > * {
   min-width: 0;
@@ -684,10 +690,13 @@ main .grid > * {
   border-radius: 0.65rem;
   border-color: var(--color-border);
 }
+.workspace-page :is(input:not([type='checkbox'], [type='radio'], [type='range']), select):focus {
+  border-color: var(--color-primary);
+}
 .workspace-page :is(th, td) {
   padding-block: 0.875rem;
 }
-.workspace-page :is(a, button, input, select):focus-visible {
+.workspace-page :is(a, button):focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }

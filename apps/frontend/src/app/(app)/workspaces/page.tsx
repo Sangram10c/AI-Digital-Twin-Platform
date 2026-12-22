@@ -1,5 +1,6 @@
 'use client';
 
+import { workspaceLabel, isGeneratedWorkspaceSlug } from '@/utils/workspace-label';
 import * as React from 'react';
 import Link from 'next/link';
 import { useAuthStore } from '@/store/auth.store';
@@ -193,7 +194,7 @@ export default function WorkspacesPage() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <Avatar
-                    fallback={ws.name}
+                    fallback={workspaceLabel(ws.name)}
                     size="md"
                     className="bg-blue-950/60 text-blue-400 border border-blue-500/20 font-bold"
                   />
@@ -203,11 +204,13 @@ export default function WorkspacesPage() {
                 </div>
                 <div>
                   <CardTitle className="text-base font-bold text-white group-hover:text-blue-400 transition-colors">
-                    {ws.name}
+                    {workspaceLabel(ws.name)}
                   </CardTitle>
-                  <CardDescription className="mt-1 font-mono text-[11px] text-slate-400">
-                    /{ws.slug}
-                  </CardDescription>
+                  {!isGeneratedWorkspaceSlug(ws.slug) && (
+                    <CardDescription className="mt-1 font-mono text-[11px] text-slate-400">
+                      /{ws.slug}
+                    </CardDescription>
+                  )}
                 </div>
                 <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
                   {ws.description || 'Enterprise repository and AI conversation workspace.'}
@@ -231,7 +234,7 @@ export default function WorkspacesPage() {
                 {hasPermission('workspace.manage', user, ws) && (
                   <Link
                     href={'/' + ws.slug + '/settings'}
-                    aria-label={'Settings for ' + ws.name}
+                    aria-label={'Settings for ' + workspaceLabel(ws.name)}
                     onClick={(event) => {
                       event.stopPropagation();
                       setCurrentWorkspace(ws);

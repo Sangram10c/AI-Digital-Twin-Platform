@@ -1,5 +1,6 @@
 'use client';
 
+import { workspaceLabel } from '@/utils/workspace-label';
 import * as React from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
@@ -93,7 +94,7 @@ function WorkspaceSettingsContent({
   const slug = workspace.slug;
 
   const [activeTab, setActiveTab] = React.useState('general');
-  const [name, setName] = React.useState(workspace.name || '');
+  const [name, setName] = React.useState(workspaceLabel(workspace.name) || '');
   const [description, setDescription] = React.useState(workspace.description || '');
   const [aiProvider, setAiProvider] = React.useState(
     workspace.settings?.defaultAiProvider || 'gemini',
@@ -118,7 +119,7 @@ function WorkspaceSettingsContent({
       setSaveSuccess(false);
 
       const updated = await workspaceService.updateWorkspace(workspaceId, {
-        name: name.trim(),
+        name: name.trim() === workspaceLabel(workspace.name) ? workspace.name : name.trim(),
         description: description.trim() || undefined,
       });
 
@@ -325,7 +326,7 @@ function WorkspaceSettingsContent({
         {/* 5. Danger Zone Tab */}
         <TabsContent value="danger" className="space-y-6">
           <DangerZone
-            workspaceName={workspace.name}
+            workspaceName={workspaceLabel(workspace.name)}
             workspaceSlug={workspace.slug}
             isOwner={isOwner}
             isDeleting={deleteMutation.isPending}

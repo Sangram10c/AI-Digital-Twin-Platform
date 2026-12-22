@@ -1,5 +1,6 @@
 'use client';
 
+import { workspaceLabel } from '@/utils/workspace-label';
 import * as React from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -140,7 +141,7 @@ function GithubIntegrationsContent() {
               <CardDescription className="text-xs text-slate-400">
                 GitHub accounts with repository access for{' '}
                 <span className="text-blue-400 font-mono">
-                  {activeWorkspace?.name || workspaceSlug}
+                  {workspaceLabel(activeWorkspace?.name || workspaceSlug)}
                 </span>
               </CardDescription>
             </div>

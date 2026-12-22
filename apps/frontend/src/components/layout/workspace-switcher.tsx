@@ -1,5 +1,6 @@
 'use client';
 
+import { workspaceLabel, isGeneratedWorkspaceSlug } from '@/utils/workspace-label';
 import { useRouter, useParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { useWorkspaceStore } from '@/store/workspace.store';
@@ -36,7 +37,7 @@ export function WorkspaceSwitcher({ className }: { className?: string }) {
         }
       : null);
 
-  const displayName = activeWorkspace?.name || 'Workspace';
+  const displayName = workspaceLabel(activeWorkspace?.name || 'Workspace');
   const displaySlug = activeWorkspace?.slug || 'workspace';
 
   const handleSwitchWorkspace = (ws: (typeof workspaces)[0]) => {
@@ -60,9 +61,11 @@ export function WorkspaceSwitcher({ className }: { className?: string }) {
                 <span className="truncate text-xs font-semibold text-white capitalize">
                   {displayName}
                 </span>
-                <span className="truncate text-[10px] text-slate-400 font-mono">
-                  /{displaySlug}
-                </span>
+                {!isGeneratedWorkspaceSlug(displaySlug) && (
+                  <span className="truncate text-[10px] text-slate-400 font-mono">
+                    /{displaySlug}
+                  </span>
+                )}
               </div>
             </div>
             <svg
@@ -102,11 +105,11 @@ export function WorkspaceSwitcher({ className }: { className?: string }) {
                 >
                   <div className="flex items-center gap-2 truncate">
                     <Avatar
-                      fallback={ws.name}
+                      fallback={workspaceLabel(ws.name)}
                       size="sm"
                       className="h-5 w-5 text-[9px] bg-slate-900 border border-border shrink-0"
                     />
-                    <span className="truncate text-xs">{ws.name}</span>
+                    <span className="truncate text-xs">{workspaceLabel(ws.name)}</span>
                   </div>
                   {ws.role && (
                     <Badge

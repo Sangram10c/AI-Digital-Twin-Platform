@@ -1,5 +1,6 @@
 'use client';
 
+import { workspaceLabel } from '@/utils/workspace-label';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -40,7 +41,7 @@ export function DashboardHeader({
             size="sm"
             className="font-mono text-[10px]"
           >
-            {workspace.name}
+            {workspaceLabel(workspace.name)}
           </Badge>
         </div>
         <p className="text-xs text-slate-400">

@@ -1,5 +1,6 @@
 'use client';
 
+import { workspaceLabel } from '@/utils/workspace-label';
 import * as React from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -314,7 +315,8 @@ export default function WorkspaceMembersPage() {
                 Invite Team Member
               </DialogTitle>
               <DialogDescription className="text-xs text-slate-400">
-                Grant access to {activeWorkspace.name} with workspace-scoped permissions.
+                Grant access to {workspaceLabel(activeWorkspace.name)} with workspace-scoped
+                permissions.
               </DialogDescription>
             </DialogHeader>
 

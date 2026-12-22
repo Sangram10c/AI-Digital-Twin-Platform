@@ -1,5 +1,6 @@
 'use client';
 
+import { workspaceLabel } from '@/utils/workspace-label';
 import * as React from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
@@ -117,7 +118,7 @@ export function CommandPalette({
         if (ws.id !== currentWorkspace?.id) {
           baseItems.push({
             id: `ws-${ws.id}`,
-            title: `Switch to Workspace: ${ws.name}`,
+            title: `Switch to Workspace: ${workspaceLabel(ws.name)}`,
             category: 'Workspaces',
             action: () => {
               setCurrentWorkspace(ws);

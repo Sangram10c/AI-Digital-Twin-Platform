@@ -1,5 +1,6 @@
 'use client';
 
+import { workspaceLabel } from '@/utils/workspace-label';
 import * as React from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -225,7 +226,7 @@ export default function RepositoriesPage() {
                 </Badge>
               </div>
               <p className="text-[11px] text-slate-400 font-mono">
-                OAuth link established for {activeWorkspace.name}
+                OAuth link established for {workspaceLabel(activeWorkspace.name)}
               </p>
             </div>
           </div>

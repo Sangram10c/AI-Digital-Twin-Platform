@@ -1,5 +1,6 @@
 'use client';
 
+import { workspaceLabel } from '@/utils/workspace-label';
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -57,7 +58,7 @@ export function Breadcrumbs({
           workspaces.find((w) => w.slug === seg);
         if (matchingWs) {
           return {
-            label: matchingWs.name,
+            label: workspaceLabel(matchingWs.name),
             href: `/${seg}/dashboard`,
           };
         }
@@ -68,7 +69,7 @@ export function Breadcrumbs({
         seg.charAt(0).toUpperCase() + seg.slice(1).replace(/-/g, ' ');
 
       return {
-        label: cleanLabel,
+        label: i === 0 ? workspaceLabel(cleanLabel) : cleanLabel,
         href: '/' + segments.slice(0, i + 1).join('/'),
       };
     });

@@ -1,5 +1,6 @@
 'use client';
 
+import { workspaceLabel } from '@/utils/workspace-label';
 import { useParams } from 'next/navigation';
 import { useWorkspaceStore } from '@/store/workspace.store';
 import {
@@ -93,7 +94,7 @@ export default function WorkspaceDashboardPage() {
       {isBrandNewWorkspace && (
         <EmptyDashboard
           slug={slug}
-          workspaceName={activeWorkspace.name}
+          workspaceName={workspaceLabel(activeWorkspace.name)}
           isGithubConnected={isGithubConnected}
         />
       )}
