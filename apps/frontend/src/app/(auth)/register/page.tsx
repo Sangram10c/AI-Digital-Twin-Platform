@@ -17,6 +17,7 @@ import {
   CardFooter,
 } from '@/components/ui/card';
 import { useAuthStore } from '@/store/auth.store';
+import { useAuthReadiness } from '@/hooks/use-auth-readiness';
 import { authService } from '@/services/auth.service';
 import type { AuthResponse } from '@/types/auth.types';
 
@@ -38,6 +39,7 @@ export default function RegisterPage() {
   const router = useRouter();
   const { login } = useAuthStore();
   const [isLoading, setIsLoading] = React.useState(false);
+  const { waiting, waitForApi } = useAuthReadiness();
   const [serverError, setServerError] = React.useState<string | null>(null);
 
   const {
@@ -59,6 +61,10 @@ export default function RegisterPage() {
     setServerError(null);
 
     try {
+      if (!(await waitForApi())) {
+        setServerError('The server is still starting or unavailable. Please try again shortly.');
+        return;
+      }
       const response = await authService.register({
         email: data.email,
         password: data.password,
@@ -105,6 +111,11 @@ export default function RegisterPage() {
       </CardHeader>
 
       <CardContent className="p-6 pt-0 space-y-4">
+        {waiting && (
+          <p role="status" className="text-sm text-slate-300">
+            Connecting to the server. The first visit can take about a minute.
+          </p>
+        )}
         {serverError && (
           <div className="rounded-xl border border-rose-500/30 bg-rose-950/30 p-3 text-xs text-rose-300">
             {serverError}

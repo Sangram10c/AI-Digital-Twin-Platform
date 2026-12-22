@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/card';
 import { useAuthStore } from '@/store/auth.store';
 import { useWorkspaceStore } from '@/store/workspace.store';
-import { API_BASE_URL } from '@/config/api.config';
+import { useAuthReadiness } from '@/hooks/use-auth-readiness';
 import { authService } from '@/services/auth.service';
 import { workspaceService } from '@/services/workspace.service';
 import { LoadingSpinner } from '@/components/shared/loading-spinner';
@@ -40,6 +40,7 @@ function LoginFormContent() {
   const { setWorkspaces, resolveActiveWorkspace } = useWorkspaceStore();
 
   const [isLoading, setIsLoading] = React.useState(false);
+  const { waiting, waitForApi } = useAuthReadiness();
   const [serverError, setServerError] = React.useState<string | null>(null);
 
   const {
@@ -54,22 +55,15 @@ function LoginFormContent() {
     },
   });
 
-  React.useEffect(() => {
-    // Start waking the free API while the visitor fills in the form.
-    if (process.env.NODE_ENV !== 'production') return;
-    const api = new URL(API_BASE_URL, window.location.origin);
-    if (api.hostname.endsWith('.onrender.com')) {
-      void fetch(new URL('/v1/ready', api), { credentials: 'omit', cache: 'no-store' }).catch(
-        () => {},
-      );
-    }
-  }, []);
-
   const onSubmit = async (data: LoginFormData) => {
     setIsLoading(true);
     setServerError(null);
 
     try {
+      if (!(await waitForApi())) {
+        setServerError('The server is still starting or unavailable. Please try again shortly.');
+        return;
+      }
       const response = await authService.login(data);
       // Support both direct AuthResponse and nested { data: AuthResponse }
       const payload: AuthResponse =
@@ -128,6 +122,11 @@ function LoginFormContent() {
       </CardHeader>
 
       <CardContent className="p-6 pt-0 space-y-4">
+        {waiting && (
+          <p role="status" className="text-sm text-slate-300">
+            Connecting to the server. The first visit can take about a minute.
+          </p>
+        )}
         {serverError && (
           <div className="rounded-xl border border-rose-500/30 bg-rose-950/30 p-3 text-xs text-rose-300">
             {serverError}

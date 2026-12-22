@@ -1,6 +1,6 @@
 # 📊 Project Report — AI Engineering Intelligence Platform
 
-> Generated: December 22, 2026 at 12:09 PM
+> Generated: December 22, 2026 at 01:28 PM
 
 ---
 
@@ -64,16 +64,19 @@
 ## 🔀 Git Status
 
 - **Branch:** main
-- **Last Commit:** perf: reduce login and workspace loading delays
-- **Commit Hash:** 71968e9
+- **Last Commit:** docs: redesign project README with live homepage and workspace links
+- **Commit Hash:** cc2c0c5
 - **Author:** Sangram Chougule
 - **Status:** 🟡 Uncommitted changes
 
 ### Modified Files
 
 - CURRENT_STATUS.md
-- README.md
+- apps/frontend/src/app/(auth)/login/page.tsx
+- apps/frontend/src/app/(auth)/register/page.tsx
 - apps/frontend/AGENTS.md
+- apps/frontend/src/hooks/use-auth-readiness.test.ts
+- apps/frontend/src/hooks/use-auth-readiness.ts
 
 ---
 
