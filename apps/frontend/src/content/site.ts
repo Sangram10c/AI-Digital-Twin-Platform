@@ -45,6 +45,7 @@ export const siteContent: SiteContent = {
     { title: 'Security', href: '/security', description: 'How your project data is protected' },
     { title: 'Pricing', href: '/pricing', description: 'Simple, transparent plans' },
     { title: 'Docs', href: '/docs', description: 'Developer guides and documentation' },
+    { title: 'Contact', href: '/contact', description: 'Get in touch with Sangram Chougule' },
   ],
   footer: {
     copyright: `© ${new Date().getFullYear()} AI Digital Twin Platform. All rights reserved.`,
@@ -55,6 +56,7 @@ export const siteContent: SiteContent = {
       { title: 'Security', href: '/security' },
       { title: 'Pricing', href: '/pricing' },
       { title: 'Documentation', href: '/docs' },
+      { title: 'Contact', href: '/contact' },
     ],
   },
   cta: {

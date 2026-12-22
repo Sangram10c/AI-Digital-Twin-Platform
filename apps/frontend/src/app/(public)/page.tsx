@@ -1,247 +1,152 @@
 import Link from 'next/link';
 import { TwinOrbit } from '@/components/ui/twin-orbit';
-import { Card, CardTitle, CardDescription } from '@/components/ui/card';
-import { MotionCard } from '@/components/motion/motion-card';
-import { FadeIn } from '@/components/motion/fade-in';
-import { homeContent } from '@/content/home';
-import {
-  HowItWorksSection,
-  DigitalTwinFlowSection,
-  AiChatPreviewSection,
-  RepositoryIntelligenceSection,
-  AnalyticsPreviewSection,
-  IntegrationsSection,
-  SecuritySection,
-  AudienceSection,
-  FinalCtaSection,
-} from '@/features/public-home';
+import { SourceExample, WorkspaceLink } from '@/features/public-home/source-example';
+import styles from './landing.module.css';
+
+export const metadata = {
+  title: 'Explore your GitHub codebase',
+  description:
+    'Search code, commits and pull requests, ask questions in a shared workspace and follow answers back to GitHub.',
+};
+
+const steps = [
+  [
+    'Connect GitHub',
+    'Choose a repository and branch to sync. Check indexing progress in your workspace before asking about a recent change.',
+    '/integrations',
+    'View integrations',
+  ],
+  [
+    'Find the right code',
+    'Search for a function by name or describe a behavior in plain language. Hybrid search combines keyword and semantic matches.',
+    '/architecture',
+    'Explore retrieval',
+  ],
+  [
+    'Check the answer',
+    'Ask a follow-up in AI Chat. Open linked files and compare commits in the timeline to see how the implementation changed.',
+    '/docs',
+    'Read the guide',
+  ],
+];
 
 export default function LandingPage() {
-  const getCapabilityIcon = (id: string) => {
-    switch (id) {
-      case 'graph':
-        return (
-          <svg
-            className="h-6 w-6 text-blue-400"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <polyline points="16 18 22 12 16 6" />
-            <polyline points="8 6 2 12 8 18" />
-          </svg>
-        );
-      case 'context':
-        return (
-          <svg
-            className="h-6 w-6 text-purple-400"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
-            <polyline points="14 2 14 8 20 8" />
-            <line x1="16" x2="8" y1="13" y2="13" />
-            <line x1="16" x2="8" y1="17" y2="17" />
-            <line x1="10" x2="8" y1="9" y2="9" />
-          </svg>
-        );
-      case 'docs':
-        return (
-          <svg
-            className="h-6 w-6 text-cyan-400"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
-            <path d="M6 6h10" />
-            <path d="M6 10h10" />
-          </svg>
-        );
-      default:
-        return (
-          <svg
-            className="h-6 w-6 text-indigo-400"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M12 2v6" />
-            <path d="M12 18v4" />
-            <path d="M4.93 4.93l4.24 4.24" />
-            <path d="M14.83 14.83l4.24 4.24" />
-            <path d="M2 12h6" />
-            <path d="M18 12h4" />
-            <path d="M4.93 19.07l4.24-4.24" />
-            <path d="M14.83 9.17l4.24-4.24" />
-          </svg>
-        );
-    }
-  };
-
   return (
-    <div className="home-stack flex flex-col items-center gap-16 md:gap-24 pb-20">
-      <FadeIn className="hero-stage mx-auto max-w-7xl w-full px-5 sm:px-8">
-        <div className="hero-copy">
-          <div className="hero-label">
-            <span />
-            {homeContent.hero.badge}
-          </div>
+    <div className={'home-stack ' + styles.home}>
+      <section className={styles.hero}>
+        <div className={styles.copy}>
+          <div className={styles.eyebrow}>GitHub repository intelligence</div>
           <h1>
-            {homeContent.hero.title}
-            <span className="ai-gradient-text">{homeContent.hero.titleHighlight}</span>
+            Ask your codebase.
+            <br />
+            <span>Trace the answer.</span>
           </h1>
-          <p>{homeContent.hero.subtitle}</p>
-          <div className="hero-actions">
-            <Link href="/register">
-              {homeContent.hero.primaryCta} <span aria-hidden="true">&rarr;</span>
+          <p>
+            Search code, commits and pull requests in one workspace. Ask how a feature works, then
+            open the files behind the answer.
+          </p>
+          <div className={styles.actions}>
+            <WorkspaceLink />
+            <Link className={styles.secondary} href="#how-it-works">
+              How it works <span aria-hidden="true">↓</span>
             </Link>
-            <Link href="/features">{homeContent.hero.secondaryCta}</Link>
           </div>
         </div>
-        <TwinOrbit />
-      </FadeIn>
-      {/* 03. Live RAG Conversation Demo */}
-      <FadeIn className="mx-auto max-w-4xl px-4 w-full">
-        <Card className="border border-slate-800/80 bg-[#0b101f] shadow-2xl overflow-hidden">
-          <div className="flex items-center justify-between border-b border-border/80 bg-muted/40 px-4 py-2.5 text-xs text-muted-foreground font-mono">
-            <div className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-destructive/60" />
-              <span className="h-2.5 w-2.5 rounded-full bg-warning/60" />
-              <span className="h-2.5 w-2.5 rounded-full bg-success/60" />
-              <span className="ml-2 text-foreground font-semibold">
-                {homeContent.liveDemo.title}
-              </span>
-            </div>
-            <span className="hidden sm:block">{homeContent.liveDemo.caption}</span>
+        <div className={styles.stage}>
+          <div className={styles.orbit}>
+            <TwinOrbit />
           </div>
-          <div className="p-5 sm:p-6 bg-[#0b101f] space-y-4">
-            <div className="text-xs text-slate-300 font-mono space-y-1">
-              <div className="text-slate-400">
-                User: &quot;{homeContent.liveDemo.question}&quot;
-              </div>
-            </div>
-            <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-200 leading-relaxed font-sans space-y-2">
-              <div className="text-purple-400 font-bold font-mono text-[11px]">Assistant:</div>
-              <p>{homeContent.liveDemo.answer}</p>
-              <div className="pt-2 border-t border-slate-800/80 flex flex-wrap gap-2 text-[10px] font-mono">
-                {homeContent.liveDemo.citations.map((c) => (
-                  <span
-                    key={c.index}
-                    className="px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 border border-blue-500/30"
-                  >
-                    [{c.index}] {c.label} ({c.detail})
-                  </span>
+          <SourceExample />
+        </div>
+      </section>
+      <section className={styles.process} id="how-it-works">
+        <div className={styles.eyebrow}>How it works</div>
+        <h2>From repository to first answer</h2>
+        <div className={styles.steps}>
+          {steps.map(([title, description, href, link], index) => (
+            <article key={href}>
+              <svg viewBox="0 0 160 46" width="160" height="46" fill="none" aria-hidden="true">
+                <path
+                  d={
+                    [
+                      'M6 32H50C72 32 68 12 90 12H150 M50 32H120',
+                      'M6 12H48C72 12 68 24 92 24H150 M6 36H48C72 36 68 24 92 24',
+                      'M6 24H55C78 24 73 12 96 12H150 M55 24C78 24 73 36 96 36H130',
+                    ][index]
+                  }
+                  stroke="currentColor"
+                  strokeWidth="2"
+                />
+                {[
+                  [
+                    [14, 32],
+                    [50, 32],
+                    [90, 12],
+                    [120, 32],
+                  ],
+                  [
+                    [22, 12],
+                    [44, 36],
+                    [92, 24],
+                    [144, 24],
+                  ],
+                  [
+                    [12, 24],
+                    [55, 24],
+                    [110, 12],
+                    [130, 36],
+                  ],
+                ][index].map(([x, y]) => (
+                  <circle
+                    key={x}
+                    cx={x}
+                    cy={y}
+                    r="5"
+                    fill="var(--surface)"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                  />
                 ))}
-              </div>
-            </div>
-          </div>
-        </Card>
-      </FadeIn>
-
-      {/* 04. Digital Twin Suite (Consumed from homeContent.suite) */}
-      <section className="mx-auto max-w-7xl px-4 w-full space-y-8" id="suite">
-        <FadeIn className="text-center space-y-2">
-          <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-            {homeContent.suite.eyebrow} — {homeContent.suite.title}
-          </p>
-        </FadeIn>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {homeContent.suite.items.map((cap) => (
-            <MotionCard
-              key={cap.id}
-              spotlightColor="rgba(59, 130, 246, 0.16)"
-              className="flex flex-col justify-between space-y-6"
-            >
-              <div className="space-y-4">
-                {/* Top Row: Icon + Optional Pill Badge */}
-                <div className="flex items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900/90 border border-slate-800 text-lg group-hover:scale-105 transition-transform">
-                    {getCapabilityIcon(cap.id)}
-                  </div>
-                  {cap.badge && (
-                    <span
-                      className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
-                        cap.badge === 'SOON'
-                          ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
-                          : 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30'
-                      }`}
-                    >
-                      {cap.badge}
-                    </span>
-                  )}
-                </div>
-
-                {/* Category Subtitle */}
-                <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400 font-mono">
-                  {cap.category}
-                </div>
-
-                {/* Main Card Title */}
-                <CardTitle className="text-base font-bold text-white group-hover:text-blue-400 transition-colors">
-                  {cap.title}
-                </CardTitle>
-
-                {/* Description */}
-                <CardDescription className="text-xs text-slate-400 leading-relaxed">
-                  {cap.description}
-                </CardDescription>
-              </div>
-
-              {/* Bottom Learn More Link */}
-              <div className="pt-2 border-t border-slate-800/50">
-                <Link
-                  href={cap.href}
-                  className="text-xs font-semibold text-blue-400 hover:text-blue-300 transition-colors flex items-center gap-1 group-hover:translate-x-0.5"
-                >
-                  Learn more →
-                </Link>
-              </div>
-            </MotionCard>
+              </svg>
+              <h3>{title}</h3>
+              <p>{description}</p>
+              <Link href={href}>{link} →</Link>
+            </article>
           ))}
         </div>
       </section>
-
-      {/* 05. How AI Digital Twin Works */}
-      <HowItWorksSection />
-
-      {/* 06. Repository → Digital Twin Transformation */}
-      <DigitalTwinFlowSection />
-
-      {/* 07. AI Chat + Citations Product Preview */}
-      <AiChatPreviewSection />
-
-      {/* 08. Repository Intelligence Preview */}
-      <RepositoryIntelligenceSection />
-
-      {/* 09. Engineering Analytics Preview */}
-      <AnalyticsPreviewSection />
-
-      {/* 10. Integrations */}
-      <IntegrationsSection />
-
-      {/* 11. Security & Trust */}
-      <SecuritySection />
-
-      {/* 12. Who Is It For? */}
-      <AudienceSection />
-
-      {/* 13. Final CTA */}
-      <FinalCtaSection />
+      <section className={styles.providers}>
+        <div>
+          <div className={styles.eyebrow}>Workspace settings</div>
+          <h2>11 AI providers, one workspace</h2>
+          <p>
+            Connect your own API key or use a provider configured by your team. The selected
+            provider receives your question and relevant project context. API charges may apply.
+          </p>
+          <Link href="/security">Review data security →</Link>
+        </div>
+        <ul>
+          {[
+            'Gemini',
+            'OpenAI',
+            'Claude',
+            'Groq',
+            'OpenRouter',
+            'Hugging Face',
+            'Cloudflare',
+            'Grok',
+            'DeepSeek',
+            'Mistral',
+            'Ollama',
+          ].map((name) => (
+            <li key={name}>{name}</li>
+          ))}
+        </ul>
+      </section>
+      <section className={styles.end}>
+        <h2>What would you ask your repository?</h2>
+        <WorkspaceLink />
+      </section>
     </div>
   );
 }
