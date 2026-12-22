@@ -52,7 +52,7 @@ export const useAuthStore = create<AuthState>()(
           }
           // Reset workspace store to prevent leaking state to the next user
           useWorkspaceStore.getState().setCurrentWorkspace(null);
-          useWorkspaceStore.getState().setWorkspaces([]);
+          useWorkspaceStore.getState().setWorkspaces([], 0);
 
           set({ user: null, tokens: null, isAuthenticated: false, isLoading: false });
         },

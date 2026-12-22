@@ -7,14 +7,12 @@ import { PrismaService } from '../../../database/prisma.service';
 import { IDENTITY_CONSTANTS } from '../constants/identity.constants';
 import { JwtPayload } from '../interfaces/jwt-payload.interface';
 import { AuthenticatedDeveloper } from '../entities/authenticated-developer.entity';
-import { SessionService } from '../services/session.service';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
     configService: ConfigService,
     private readonly prisma: PrismaService,
-    private readonly sessionService: SessionService,
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
@@ -24,7 +22,11 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: JwtPayload): Promise<AuthenticatedDeveloper> {
-    if (payload.type !== IDENTITY_CONSTANTS.ACCESS_TOKEN_TYPE) {
+    if (
+      !payload.sub ||
+      !payload.sessionId ||
+      payload.type !== IDENTITY_CONSTANTS.ACCESS_TOKEN_TYPE
+    ) {
       throw new UnauthorizedException('Invalid access token');
     }
 
@@ -32,11 +34,18 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       where: {
         id: payload.sub,
         deletedAt: null,
+        sessions: {
+          some: {
+            id: payload.sessionId,
+            revokedAt: null,
+            expiresAt: { gt: new Date() },
+          },
+        },
       },
     });
 
     if (!user) {
-      throw new UnauthorizedException('User not found');
+      throw new UnauthorizedException('User or active session not found');
     }
 
     if (user.status === UserStatus.DELETED) {
@@ -49,12 +58,6 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
     if (user.status === UserStatus.INACTIVE) {
       throw new UnauthorizedException('Account is inactive');
-    }
-
-    try {
-      await this.sessionService.assertSessionActive(payload.sessionId);
-    } catch {
-      throw new UnauthorizedException('Session is no longer active');
     }
 
     return { ...user, sessionId: payload.sessionId };

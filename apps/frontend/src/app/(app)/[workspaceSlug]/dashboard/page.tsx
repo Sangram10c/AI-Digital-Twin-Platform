@@ -20,7 +20,7 @@ export default function WorkspaceDashboardPage() {
   const slug = (params?.workspaceSlug as string) || 'default';
   const { currentWorkspace, workspaces } = useWorkspaceStore();
 
-  const activeWorkspace = currentWorkspace ||
+  const activeWorkspace = (currentWorkspace?.slug === slug && currentWorkspace) ||
     workspaces.find((w) => w.slug === slug) || {
       id: 'default',
       name: slug,
@@ -39,16 +39,19 @@ export default function WorkspaceDashboardPage() {
     githubAccounts,
     aiSummary,
     searchSummary,
-    isLoading,
+    isOverviewLoading,
+    isReposLoading,
+    isConversationsLoading,
     isError,
     refetchAll,
   } = useDashboard(workspaceId);
 
   const hasRepositories = repositories.length > 0;
   const isGithubConnected = githubAccounts.some((a) => a.status === 'ACTIVE');
-  const isBrandNewWorkspace = !hasRepositories && conversations.length === 0;
+  const isBrandNewWorkspace =
+    !isConversationsLoading && !hasRepositories && conversations.length === 0;
 
-  if (isLoading && !overview) {
+  if (isReposLoading) {
     return <DashboardSkeleton />;
   }
 
@@ -72,13 +75,20 @@ export default function WorkspaceDashboardPage() {
       />
 
       {/* 2. Key Metrics Grid */}
-      <MetricGrid
-        overview={overview}
-        repoCount={repositories.length}
-        totalConversations={totalConversations}
-        slug={slug}
-      />
-
+      {isOverviewLoading ? (
+        <div
+          role="status"
+          aria-label="Loading metrics"
+          className="h-36 animate-pulse rounded-xl bg-muted"
+        />
+      ) : (
+        <MetricGrid
+          overview={overview}
+          repoCount={repositories.length}
+          totalConversations={totalConversations}
+          slug={slug}
+        />
+      )}
       {/* 3. Empty Workspace Onboarding Guide (if 0 repos) */}
       {isBrandNewWorkspace && (
         <EmptyDashboard

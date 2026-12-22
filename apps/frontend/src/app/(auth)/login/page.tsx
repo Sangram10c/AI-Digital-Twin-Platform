@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/card';
 import { useAuthStore } from '@/store/auth.store';
 import { useWorkspaceStore } from '@/store/workspace.store';
+import { API_BASE_URL } from '@/config/api.config';
 import { authService } from '@/services/auth.service';
 import { workspaceService } from '@/services/workspace.service';
 import { LoadingSpinner } from '@/components/shared/loading-spinner';
@@ -52,6 +53,17 @@ function LoginFormContent() {
       password: '',
     },
   });
+
+  React.useEffect(() => {
+    // Start waking the free API while the visitor fills in the form.
+    if (process.env.NODE_ENV !== 'production') return;
+    const api = new URL(API_BASE_URL, window.location.origin);
+    if (api.hostname.endsWith('.onrender.com')) {
+      void fetch(new URL('/v1/ready', api), { credentials: 'omit', cache: 'no-store' }).catch(
+        () => {},
+      );
+    }
+  }, []);
 
   const onSubmit = async (data: LoginFormData) => {
     setIsLoading(true);

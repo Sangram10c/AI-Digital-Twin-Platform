@@ -34,6 +34,8 @@ export default function WorkspacesPage() {
   const [createError, setCreateError] = React.useState<string | null>(null);
 
   React.useEffect(() => {
+    const { loadedAt } = useWorkspaceStore.getState();
+    if (loadedAt && Date.now() - loadedAt < 15000) return;
     async function loadWorkspaces() {
       setIsLoading(true);
       try {
@@ -107,7 +109,7 @@ export default function WorkspacesPage() {
         </Button>
       </div>
 
-      {isLoading ? (
+      {isLoading && workspaces.length === 0 ? (
         <div className="flex flex-col items-center justify-center p-12 space-y-3">
           <LoadingSpinner size="lg" />
           <span className="text-xs text-slate-400 font-mono">Loading workspaces...</span>

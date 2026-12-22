@@ -75,6 +75,7 @@ async function bootstrap(): Promise<void> {
   });
 
   app.enableCors({
+    maxAge: 600,
     origin: corsOrigin,
     credentials: corsCredentials,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],

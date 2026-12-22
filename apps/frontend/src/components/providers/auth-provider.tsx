@@ -28,6 +28,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async function restoreSession() {
       if (typeof window === 'undefined') return;
 
+      // Only restore on initial mount. Sign-in and OAuth already load memberships.
+      const user = useAuthStore.getState().user;
       const accessToken = localStorage.getItem('access_token');
       const refreshToken = localStorage.getItem('refresh_token');
 
@@ -75,7 +77,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       isMounted = false;
     };
-  }, [login, logout, setLoading, setWorkspaces, resolveActiveWorkspace, user]);
+  }, [login, logout, setLoading, setWorkspaces, resolveActiveWorkspace]);
 
   const value = React.useMemo(
     () => ({
