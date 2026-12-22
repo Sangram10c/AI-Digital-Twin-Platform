@@ -1,340 +1,173 @@
 <div align="center">
 
+<img src="./apps/frontend/public/logo.png" width="88" alt="AI Digital Twin logo">
+
 # AI Digital Twin Platform
 
-**Enterprise AI engineering intelligence — ask natural-language questions about your repositories, commits, PRs, and docs.**
+**Ask questions about your codebase and trace the answers back to GitHub.**
+
+[![Open homepage](https://img.shields.io/badge/Visit_homepage-2456E8?style=for-the-badge&logo=vercel&logoColor=white)](https://ai-digital-twin-eta.vercel.app/)
+[![Open workspaces](https://img.shields.io/badge/Open_workspaces-6842D8?style=for-the-badge&logo=github&logoColor=white)](https://ai-digital-twin-eta.vercel.app/workspaces)
+
+[Live homepage](https://ai-digital-twin-eta.vercel.app/) &nbsp; &middot; &nbsp; [Your workspaces](https://ai-digital-twin-eta.vercel.app/workspaces) &nbsp; &middot; &nbsp; [Documentation](./docs/README.md) &nbsp; &middot; &nbsp; [Local setup](#local-setup)
 
 [![CI](https://github.com/Sangram10c/AI-Digital-Twin-Platform/actions/workflows/ci.yml/badge.svg)](https://github.com/Sangram10c/AI-Digital-Twin-Platform/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
-[![NestJS](https://img.shields.io/badge/NestJS-11.x-red.svg)](https://nestjs.com/)
-[![Next.js](https://img.shields.io/badge/Next.js-16-black.svg)](https://nextjs.org/)
+[![License](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 
 </div>
 
 ---
 
-## Overview
+AI Digital Twin gives a team one place to explore the code, commits, pull requests and documentation behind a project. Connect a repository, search its indexed content and ask follow-up questions in a workspace. Open the cited files or discussions to verify an answer before acting on it.
 
-The AI Digital Twin Platform turns engineering history into a searchable, AI-queryable knowledge base.
+> **First visit** · The workspace link opens sign-in if you are signed out. Create an account or sign in, then select a workspace. The first request may take longer when the hosted API wakes from inactivity.
 
-Instead of hunting across GitHub, docs, pull requests, and commits, developers ask questions such as:
+## Try a repository walkthrough
 
-- Which commit introduced JWT authentication?
-- Which branch added the payment gateway?
-- Who approved this pull request?
-- Why was this API changed?
-- Summarize everything completed in Sprint 12.
+1. **Choose a workspace.** Create one for your team or open one you already belong to.
+2. **Connect GitHub.** Open **Integrations**, authorize access and select a repository you have permission to index.
+3. **Check the sync.** Open **Repositories** and wait for indexing. Review the **Knowledge Base** to see what is available.
+4. **Ask a focused question.** Open **AI Chat** from the repository and confirm its name in the chat header. Choose a configured model.
+5. **Follow the evidence.** Open a source reference, then use **Timeline** to check when the relevant code changed.
 
-**MVP focus (v1):** GitHub as the primary knowledge source — OAuth, repository sync, webhooks, hybrid search (vector + keyword), embeddings, and AI chat over engineering history. Bitbucket, Slack, Jira, and similar sources are planned for later versions.
+| Try asking                                            | Where to verify the answer                                 |
+| ----------------------------------------------------- | ---------------------------------------------------------- |
+| Where does this API reject expired sessions?          | The cited authentication guard or strategy                 |
+| What changed in the last pull request touching login? | The pull request diff and timeline                         |
+| Which files need to change to add a new provider?     | Search results for the provider registry and configuration |
 
-### Current project phase
+Answers depend on the selected scope and the latest successful sync. If a recent change is missing, check the indexed branch and sync status first.
 
-|                       |                                                                                       |
-| --------------------- | ------------------------------------------------------------------------------------- |
-| **Phase**             | Phase 13 — Analytics & Insights ✅ Complete                                           |
-| **Just completed**    | Analytics & Insights — 8 metric domains, BullMQ aggregation, Redis caching, snapshots |
-| **Shipped on branch** | `ANALYTICS-INSIGHTS`                                                                  |
-| **Now in progress**   | Phase 14 — Frontend Dashboard                                                         |
+## Explore the workspace
 
-**Recent implementation notes**
+| Area                      | What you can do                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------ |
+| Dashboard                 | Review repository health, indexed knowledge and recent conversations.                            |
+| Repositories and Timeline | Inspect connected repositories, track sync status and explore engineering history.               |
+| Hybrid Search             | Combine exact terms such as function names with semantic matches for related concepts.           |
+| Knowledge Base            | Inspect the content available for retrieval and identify gaps in indexing.                       |
+| AI Chat                   | Ask questions across repositories or focus on one, inspect references and revisit conversations. |
+| Analytics and Insights    | Review search activity, AI usage and indexing health.                                            |
+| Workspace Settings        | Manage integrations, provider credentials, members and roles according to your permissions.      |
 
-- [AI Chat & Conversations](./docs/backend/ai-chat.md) — 10-step RAG pipeline, SSE streaming, conversation memory
-- [Analytics & Insights](./docs/backend/analytics.md) — 8 metric domains, BullMQ workers, Redis caching
-- [Hybrid Search Engine (backend)](./docs/backend/hybrid-search-engine.md) — `/api/v1/search` (vector + FTS + RRF ranking)
-- [Source-code ingestion](./docs/backend/source-code-ingestion.md) — symbol-aware `.ts`/`.js` chunks for code-aware RAG citations
-- [Embedding pipeline](./docs/backend/embedding-pipeline.md) · [AI / RAG (12)](./docs/12-ai-rag-architecture/README.md)
+## How a question becomes an answer
 
-### Key capabilities
-
-| Capability              | Description                                                                   |
-| ----------------------- | ----------------------------------------------------------------------------- |
-| Multi-provider AI       | OpenAI, Anthropic, Gemini, Groq, Voyage AI, and Ollama (local/mock)           |
-| AI Chat & RAG           | 10-step RAG pipeline: retrieve → prompt → generate → cite (SSE streaming)     |
-| Conversation Memory     | Selective long-term memory with importance scoring and TTL expiry             |
-| Analytics & Insights    | 8 metric domains (repo, AI, search, knowledge, conversation, job, RAG, WS)    |
-| Hybrid search           | pgvector semantic + PostgreSQL FTS, RRF ranking, Redis cache, citations       |
-| Source-code knowledge   | Prioritized `.ts`/`.js` ingest so search can cite real implementation files   |
-| Vector storage          | PostgreSQL + pgvector (HNSW index) for embedding upsert and similarity search |
-| GitHub integration      | OAuth, repo sync, webhooks, incremental updates                               |
-| Multi-tenant workspaces | Organizations, workspaces, and RBAC-oriented identity                         |
-| Real-time updates       | Socket.IO for sync progress and notifications                                 |
-| VS Code extension       | IDE surface (scaffolded; deeper integration on the roadmap)                   |
-
----
-
-## How it works
-
-End-to-end product flow from connect → sync → ask:
-
-```text
-Developer
-    │
-    ▼
-Next.js Frontend  ── HTTPS / REST / WebSocket ──►  NestJS API
-                                                      │
-         ┌────────────────┬───────────────────────────┼────────────────┐
-         ▼                ▼                           ▼                ▼
-   Identity / Auth   GitHub Provider            AI Engine         Search
-   (JWT + OAuth)     (REST + GraphQL)           (RAG)             (hybrid)
-         │                │                           │                │
-         │                ▼                           │                │
-         │         Background Workers (BullMQ)        │                │
-         │           • repo sync                      │                │
-         │           • webhook events                 │                │
-         │           • embedding jobs                 │                │
-         │                │                           │                │
-         └────────────────┴───────────┬───────────────┴────────────────┘
-                                      ▼
-                              PostgreSQL + pgvector
-                                      │
-                                      ▼
-                                    Redis
-                          (cache + BullMQ queues)
-                                      │
-                                      ▼
-                            AI Provider Layer
-                     Ollama │ OpenAI │ Gemini │ Anthropic
+```mermaid
+flowchart LR
+    GH[GitHub] -->|Sync and webhooks| API[NestJS API]
+    API --> Q[Redis and BullMQ]
+    Q --> W[Indexing workers]
+    W -->|Chunks and embeddings| DB[(PostgreSQL and pgvector)]
+    UI[Next.js workspace] -->|Question and scope| API
+    API -->|Search| DB
+    DB -->|Ranked matches| API
+    API -->|Prompt and context| AI[Selected AI provider]
+    AI -->|Response| API
+    API -->|Answer and references| UI
 ```
 
-### Typical user journey
+**Indexing** runs in background jobs. The platform splits content into searchable chunks, generates embeddings and stores them alongside source metadata. **Retrieval** uses the workspace and repository scope to find relevant material. The selected model receives the question and retrieved context so the UI can present an answer alongside its sources.
 
-1. **Sign up / sign in** — email or OAuth (Google / GitHub).
-2. **Create a workspace** — isolate projects and access.
-3. **Connect GitHub** — authorize the app; pick repositories to import.
-4. **Sync engineering history** — branches, commits, PRs, and docs are ingested via workers.
-5. **Build knowledge** — docs and prioritized source files are chunked, embedded, and stored in pgvector.
-6. **Ask the twin** — hybrid search retrieves ranked chunks with file citations; chat/answer generation builds on that retrieval.
-7. **Stay current** — GitHub webhooks trigger incremental re-sync.
+### AI providers and privacy
 
-Live status and task tracking: [`CURRENT_STATUS.md`](./CURRENT_STATUS.md).
+The [workspace provider catalog](./apps/backend/src/modules/ai-knowledge/providers/workspace-providers.ts) includes Google Gemini, OpenAI, Anthropic Claude, Groq, OpenRouter, Hugging Face, Cloudflare, xAI, DeepSeek, Mistral and Ollama. Availability depends on server configuration, provider access and model availability.
 
----
+- **Platform access** uses providers configured by the operator.
+- **Workspace access** lets authorized users connect a provider under **Workspace Settings → AI Providers**, verify a key and select the workspace provider in chat. Disconnect it from the same page.
+- **Billing** follows the selected API account. Verification and chat may incur charges. Workspace usage counts describe activity recorded here, not the provider account's remaining balance.
+- **Private code** can appear in prompts sent to the selected provider. Confirm your team's data-sharing policy before connecting a private repository. Keep keys on the server and out of Git.
 
-## Architecture
+## Technology and repository map
 
-Modular monolith (microservice-ready): deployable apps share typed packages.
+| Location                                               | Responsibilities                                                       | Main technologies                                                    |
+| ------------------------------------------------------ | ---------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [apps/frontend](./apps/frontend)                       | Web UI, navigation, chat and client state                              | Next.js 16, React, TypeScript, Tailwind CSS, TanStack Query, Zustand |
+| [apps/backend](./apps/backend)                         | API, authentication, workspace permissions, ingestion and AI retrieval | NestJS, Prisma, JWT, BullMQ                                          |
+| [Database schema](./apps/backend/prisma/schema.prisma) | Users, sessions, workspaces, repositories and knowledge                | PostgreSQL, pgvector, pg_trgm                                        |
+| [packages](./packages)                                 | Shared packages and configuration                                      | npm workspaces                                                       |
+| [scripts](./scripts) · [infra](./infra)                | Development tools, checks and infrastructure                           | Node.js, Docker Compose                                              |
+| [docs](./docs)                                         | Design, API, security and deployment references                        | Markdown                                                             |
 
-| Layer       | Role                                                                            |
-| ----------- | ------------------------------------------------------------------------------- |
-| **Clients** | Next.js web app, VS Code extension                                              |
-| **API**     | NestJS REST API (`/api/v1`), health probes, Swagger in non-prod                 |
-| **Workers** | BullMQ jobs for sync, webhooks, knowledge, embeddings, analytics, AI extraction |
-| **Data**    | PostgreSQL 17 + pgvector + pg_trgm, Redis ≥ 5.0                                 |
-| **AI**      | Provider abstraction + RAG (chunk → embed → hybrid retrieve → generate → cite)  |
-| **Search**  | Query processing, vector + FTS search, RRF ranking, Redis cache, metrics        |
+## Local setup
 
-Details: [System Architecture](./docs/05-system-architecture/README.md) · [High-level diagram](./docs/05-system-architecture/02-high-level-architecture.md)
+Use **Node.js 22.12+**, **npm 10+**, Git and Docker Compose v2. Run commands from the repository root. The workspace install guard blocks dependency installation inside an individual app.
 
----
+### 1. Clone and install
 
-## Tech stack
-
-| Layer        | Technologies                                                                    |
-| ------------ | ------------------------------------------------------------------------------- |
-| **Frontend** | Next.js 16, React 19, TypeScript, Tailwind CSS, TanStack Query, Zustand, Zod    |
-| **Backend**  | NestJS 11, Prisma, PostgreSQL, pgvector, Redis, BullMQ, Socket.IO, Passport/JWT |
-| **AI**       | OpenAI, Anthropic, Google Gemini, Groq, Voyage AI, Ollama                       |
-| **Monorepo** | npm workspaces (`apps/*`, `packages/*`)                                         |
-| **DevOps**   | Docker Compose, GitHub Actions, ESLint, Prettier, Husky, Commitlint             |
-| **Testing**  | Jest (backend), Playwright (frontend e2e planned)                               |
-
-Full reference: [Technology Stack](./docs/06-technology-stack/README.md)
-
----
-
-## Repository structure
-
-```text
-AI-Digital-Twin-Platform/
-├── apps/
-│   ├── frontend/           # Next.js App Router UI
-│   ├── backend/            # NestJS API, Prisma, workers
-│   └── vscode-extension/   # VS Code extension (scaffold)
-├── packages/
-│   ├── shared/             # Shared domain utilities
-│   ├── types/              # Shared TypeScript types
-│   ├── ui/                 # Shared UI primitives
-│   ├── utils/              # Cross-cutting helpers
-│   └── config/             # Shared config / tooling
-├── docs/                   # Numbered product & architecture docs (01–24)
-├── infra/                  # Docker, nginx, Kubernetes configs
-├── scripts/                # Setup, DB, project-manager, utilities
-├── docker-compose.yml      # Local Postgres + Redis
-├── CURRENT_STATUS.md       # Live progress dashboard
-├── ROADMAP.md              # Development phases
-└── CONTRIBUTING.md         # Contributor setup & standards
-```
-
-Backend modules: identity, workspaces, GitHub OAuth/webhooks, repository sync, knowledge processing, heuristics, AI extraction, embeddings, **hybrid search**, source-code ingestion, **AI chat & RAG**, conversation memory, notifications, timeline, and **analytics**. See [`apps/backend/README.md`](./apps/backend/README.md).
-
----
-
-## Quick start
-
-### Prerequisites
-
-- **Node.js** ≥ 22 and **npm** ≥ 10
-- **Docker** & Docker Compose (Postgres + Redis)
-- **Git**
-
-### Setup
-
-```bash
-# 1. Clone
+```sh
 git clone https://github.com/Sangram10c/AI-Digital-Twin-Platform.git
 cd AI-Digital-Twin-Platform
+npm ci
+```
 
-# 2. Install workspace dependencies
-npm install
+### 2. Configure the environment
 
-# 3. Environment files
-cp .env.example .env
-cp apps/backend/.env.example apps/backend/.env
-# Fill JWT_SECRET, DATABASE_URL, REDIS_URL, and optional GitHub/AI keys
+For a fresh checkout, copy the examples with PowerShell. On macOS or Linux, use `cp` in place of `Copy-Item`. Preserve existing local files if you already have them.
 
-# 4. Infrastructure
-docker-compose up -d
-# or: npm run docker:up
+```powershell
+Copy-Item .env.example .env
+Copy-Item apps/backend/.env.example apps/backend/.env
+```
 
-# 5. Prisma client (+ migrate when ready)
+Review the [root example](./.env.example) and [backend example](./apps/backend/.env.example). Keep the database URL consistent across both files so Prisma and the API target the same database.
+
+| Setting                                                       | Local configuration                                                                                                       |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                                | Use the example URL for the Compose database on port 5432.                                                                |
+| `REDIS_URL`                                                   | `redis://localhost:6379/0`                                                                                                |
+| `BACKEND_PORT` · `CORS_ORIGIN`                                | `4000` and `http://localhost:3000`. Match the actual browser origin if you change ports.                                  |
+| `JWT_SECRET`                                                  | Generate a private signing secret.                                                                                        |
+| `OAUTH_TOKEN_ENCRYPTION_KEY` · `AI_CREDENTIAL_ENCRYPTION_KEY` | Generate separate stable secrets. Changing them can prevent decryption of stored credentials.                             |
+| `GITHUB_CLIENT_ID` · `GITHUB_CLIENT_SECRET`                   | Credentials for your GitHub OAuth app. Set its local callback to `http://localhost:4000/api/v1/github/callback`.          |
+| `GITHUB_WEBHOOK_SECRET`                                       | Use the same independently generated secret in GitHub and the backend for webhook verification.                           |
+| `AI_DEFAULT_PROVIDER` · `EMBEDDING_PROVIDER`                  | Configure the provider and its credentials. Mock embeddings are for development. Reindex after changing embedding models. |
+
+Generate each local secret separately with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`.
+
+The frontend defaults to the local API. To override it, set `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_WS_URL` and `NEXT_PUBLIC_APP_URL` in `apps/frontend/.env.local`. Values prefixed with `NEXT_PUBLIC_` are visible to browsers.
+
+### 3. Start infrastructure and apply migrations
+
+```sh
+docker compose up -d --wait
 npm run db:generate
-npm run db:migrate
-
-# 6. Development servers
+npm run db:migrate:deploy --workspace apps/backend
 npm run dev
 ```
 
-| Service            | URL                            |
-| ------------------ | ------------------------------ |
-| Frontend           | http://localhost:3000          |
-| API                | http://localhost:4000/api/v1   |
-| Swagger (non-prod) | http://localhost:4000/api/docs |
-| Health             | http://localhost:4000/health   |
+Compose starts PostgreSQL and Redis. The development command starts both apps. For an existing PostgreSQL installation, check that the extension versions required by the [initial migration](./apps/backend/prisma/migrations/0_init/migration.sql) are available.
 
-Backend-specific commands (Redis, OAuth, webhooks): [`apps/backend/COMMANDS.md`](./apps/backend/COMMANDS.md)
+| Local endpoint                                                | Purpose                      |
+| ------------------------------------------------------------- | ---------------------------- |
+| [localhost:3000](http://localhost:3000)                       | Homepage                     |
+| [localhost:3000/workspaces](http://localhost:3000/workspaces) | Workspace selector           |
+| [localhost:4000/api/docs](http://localhost:4000/api/docs)     | Swagger UI when enabled      |
+| [localhost:4000/v1/live](http://localhost:4000/v1/live)       | API liveness                 |
+| [localhost:4000/v1/ready](http://localhost:4000/v1/ready)     | Database and Redis readiness |
 
----
+### Development commands
 
-## Scripts
+| Command                                        | Purpose                                             |
+| ---------------------------------------------- | --------------------------------------------------- |
+| `npm run dev:frontend` · `npm run dev:backend` | Run one app at a time                               |
+| `npm run lint` · `npm run typecheck`           | Check code quality and TypeScript                   |
+| `npm test` · `npm run test:e2e`                | Run unit tests or frontend browser tests            |
+| `npm run build`                                | Build both production apps                          |
+| `npm run db:migrate` · `npm run db:studio`     | Create development migrations or inspect local data |
+| `docker compose down`                          | Stop local infrastructure and retain named volumes  |
 
-| Script                                | Description                    |
-| ------------------------------------- | ------------------------------ |
-| `npm run dev`                         | Frontend + backend in parallel |
-| `npm run build`                       | Production build (both apps)   |
-| `npm run lint` / `typecheck` / `test` | Quality gates                  |
-| `npm run test:e2e`                    | Frontend Playwright e2e        |
-| `npm run format`                      | Prettier across the repo       |
-| `npm run docker:up` / `docker:down`   | Start / stop Postgres + Redis  |
-| `npm run db:generate`                 | Generate Prisma Client         |
-| `npm run db:migrate`                  | Run Prisma migrations          |
-| `npm run db:seed`                     | Seed reference / dev data      |
-| `npm run db:studio`                   | Open Prisma Studio             |
-| `npm run project:status`              | Project manager status CLI     |
-| `npm run project:update`              | Refresh CURRENT_STATUS.md      |
-| `npm run project:complete`            | Mark current doc complete      |
-| `npm run project:report`              | Generate PROJECT_REPORT.md     |
+## Deployment
 
----
+The hosted project uses **Vercel** for the Next.js frontend, **Render** for the NestJS backend, **Neon** for PostgreSQL and **Aiven Valkey** for Redis-compatible queues and caching.
 
-## Docker
+- **Frontend** · Set the project root to `apps/frontend`, make the repository lockfile available and point the public API URL at the backend including `/api/v1`. Web Analytics is integrated in the root layout.
+- **Backend** · Configure server secrets, the exact frontend origin, OAuth redirects and the public webhook destination. Use the managed database and TLS-enabled cache URLs. Verify readiness and check that queued sync jobs complete.
+- **Database** · Apply committed migrations against the intended database with `npm run db:migrate:deploy --workspace apps/backend`. Keep local and hosted credentials separate.
 
-**Local development (infrastructure only):**
+## Further reading
 
-```bash
-docker-compose up -d          # PostgreSQL (pgvector/pg17) + Redis 7
-```
+[Documentation index](./docs/README.md) · [Architecture](./docs/05-system-architecture/02-high-level-architecture.md) · [GitHub integration](./docs/05-system-architecture/06-github-integration-flow.md) · [AI retrieval](./docs/05-system-architecture/08-ai-rag-architecture.md) · [Backend commands](./apps/backend/COMMANDS.md)
 
-**Full stack compose** (app images and related services) lives under [`infra/docker/`](./infra/docker/).
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for the contribution workflow and [SECURITY.md](./SECURITY.md) for reporting vulnerabilities privately.
 
----
-
-## Environment variables
-
-```bash
-cp .env.example .env
-cp apps/backend/.env.example apps/backend/.env
-```
-
-Root `.env.example` covers app URLs, database, Redis, JWT, OAuth, AI providers, embeddings, storage, queues, and rate limits. Backend overrides and secrets belong in `apps/backend/.env`.
-
-Never commit real secrets. See [Security](./docs/15-security/README.md).
-
----
-
-## Documentation
-
-Primary index: [`docs/README.md`](./docs/README.md)
-
-| #     | Document                                                                                                                                                                                         | Description                      |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------- |
-| 01    | [Project Overview](./docs/01-project-overview/README.md)                                                                                                                                         | Vision and problem statement     |
-| 02    | [User Journeys](./docs/02-user-journeys/README.md)                                                                                                                                               | End-to-end user flows            |
-| 03    | [Functional Requirements](./docs/03-functional-requirements/README.md)                                                                                                                           | Feature requirements             |
-| 04    | [Non-Functional Requirements](./docs/04-non-functional-requirements/README.md)                                                                                                                   | Scale, reliability, DX           |
-| 05    | [System Architecture](./docs/05-system-architecture/README.md)                                                                                                                                   | Components and flows             |
-| 06    | [Technology Stack](./docs/06-technology-stack/README.md)                                                                                                                                         | Stack choices                    |
-| 07    | [Database ERD](./docs/07-database-erd/README.md)                                                                                                                                                 | Entities and relationships       |
-| 08    | [Database Design](./docs/08-database-design/README.md)                                                                                                                                           | Schema by domain                 |
-| 09    | [API Design](./docs/09-api-design/README.md)                                                                                                                                                     | REST conventions and resources   |
-| 10    | [Authentication](./docs/10-authentication-design/README.md)                                                                                                                                      | JWT and OAuth                    |
-| 11    | [GitHub Integration](./docs/11-github-integration/README.md)                                                                                                                                     | Sync, webhooks, rate limits      |
-| 12    | [AI / RAG](./docs/12-ai-rag-architecture/README.md) ✅                                                                                                                                           | Chunking, embeddings, retrieval  |
-| 13    | [Search Engine](./docs/13-search-engine-design/README.md) ✅                                                                                                                                     | Hybrid keyword + semantic search |
-| 14    | [Background Jobs](./docs/14-background-jobs/README.md) ✅                                                                                                                                        | BullMQ queues and workers        |
-| 15    | [Security](./docs/15-security/README.md)                                                                                                                                                         | AuthZ, secrets, throttling       |
-| 16–17 | [Frontend](./docs/16-frontend-architecture/README.md) / [Backend](./docs/17-backend-architecture/README.md)                                                                                      | App architecture                 |
-| 18–20 | [Folder Structure](./docs/18-folder-structure/README.md) · [Coding Standards](./docs/19-coding-standards/README.md) · [Testing](./docs/20-testing-strategy/README.md)                            | Engineering practices            |
-| 21–24 | [Deployment](./docs/21-deployment/README.md) · [Roadmap](./docs/22-development-roadmap/README.md) · [Future](./docs/23-future-enhancements/README.md) · [Glossary](./docs/24-glossary/README.md) | Ops and planning                 |
-
-Implementation notes for shipping backend modules: [`docs/backend/`](./docs/backend/README.md)
-
-Agent / contributor rules: [`AGENT.md`](./AGENT.md) · [`CONTRIBUTING.md`](./CONTRIBUTING.md)
-
----
-
-## Roadmap
-
-Summarized from [`ROADMAP.md`](./ROADMAP.md) and [`CURRENT_STATUS.md`](./CURRENT_STATUS.md):
-
-| Phase                | Focus                                                                  | Status                     |
-| -------------------- | ---------------------------------------------------------------------- | -------------------------- |
-| **1 — Foundation**   | Monorepo, Nest/Next skeletons, Prisma, auth, CI, Docker                | ✅ Complete                |
-| **2 — Core**         | Identity, workspaces, GitHub sync, knowledge, embeddings, search       | ✅ Complete (Phases 01–10) |
-| **3 — Intelligence** | Hybrid AI pipeline, chat/RAG, conversation memory, analytics           | ✅ Complete (Phases 11–13) |
-| **4 — Frontend**     | Analytics dashboard, chat UI, workspace management, repository browser | ➡️ Phase 14 — In Progress  |
-| **5 — Production**   | K8s, CI/CD hardening, monitoring, multi-region deployment              | ⬜ Phase 15 — Planned      |
-
-**Shipped in backend (Phases 01–13):**
-
-- Identity, workspaces, GitHub OAuth + webhooks + repository sync
-- Knowledge processing, heuristic extraction, AI knowledge extraction, embedding pipeline
-- Hybrid Search Engine (`POST /api/v1/search`) with pgvector + FTS + RRF ranking
-- AI Chat (`POST /api/v1/chat`) — 10-step RAG pipeline with SSE streaming and citations
-- Conversation memory, notifications, and timeline
-- Analytics & Insights — 8 metric domains, BullMQ aggregation, Redis caching, snapshot storage
-
-Track day-to-day progress in [`CURRENT_STATUS.md`](./CURRENT_STATUS.md).
-
----
-
-## Contributing
-
-See [`CONTRIBUTING.md`](./CONTRIBUTING.md).
-
-1. Fork and branch from `main` (`feature/…` or `fix/…`).
-2. Follow Conventional Commits (`feat:`, `fix:`, `docs:`, …).
-3. Pass `npm run lint`, `npm run typecheck`, and `npm run test`.
-4. Open a pull request with a clear description.
-
----
-
-## License
-
-MIT — see [`LICENSE`](./LICENSE).
-
----
-
-<div align="center">
-  <sub>Built for developers who want their engineering history to answer back.</sub>
-</div>
+Released under the [MIT license](./LICENSE).
